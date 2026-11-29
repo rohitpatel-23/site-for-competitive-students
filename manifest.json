@@ -1,0 +1,20 @@
+{
+  "name": "Sarkari Job Portal 2026 - Latest Govt Jobs & Results",
+  "short_name": "SarkariJob",
+  "description": "Fastest updates for Latest Govt Jobs, Admit Cards, Results, Answer Keys, and Exam Notifications in India.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b91c1c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "news", "productivity"]
+}
