@@ -1274,7 +1274,272 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Load Posts from LocalStorage or Defaults
-const STORAGE_KEY = "sarkari_posts_v4_live";
+const STORAGE_KEY = "sarkari_posts_v6_clean";
+
+// Clean Validation Helper: Returns false if post contains junk, competitor names or navigational text
+function isCleanJobPost(p) {
+    if (!p || !p.title || typeof p.title !== 'string') return false;
+    const t = p.title.trim();
+    if (t.length < 10) return false;
+    const lower = t.toLowerCase();
+
+    // Blacklist
+    if (
+        lower.includes('skip to content') ||
+        lower.includes('about us') ||
+        lower.includes('terms') ||
+        lower.includes('privacy') ||
+        lower.includes('disclaimer') ||
+        lower.includes('sarkariresult') ||
+        lower.includes('sarkari result') ||
+        lower.includes('rojgar result') ||
+        lower.includes('rojgarresult') ||
+        lower.includes('a one-page summary') ||
+        lower.includes('job with the ias') ||
+        lower.includes('view more') ||
+        lower.includes('contact us') ||
+        lower === 'home' ||
+        lower === 'latest jobs' ||
+        lower === 'admit card' ||
+        lower === 'results' ||
+        lower === 'answer key' ||
+        lower === 'syllabus' ||
+        lower === 'admission' ||
+        lower === 'government jobs' ||
+        lower === 'latest sarkari job'
+    ) {
+        return false;
+    }
+
+    // Must have recruitment pattern
+    return /(?:recruitment|online form|vacancy|admit card|result|cutoff|marks|tier|hall ticket|cbt|exam|answer key|syllabus|constable|clerk|officer|inspector|engineer|technician|teacher|apply|post|admission|cet|tet|net|assistant|supervisor|trainee|apprentice|scholarship|certificate|score)/i.test(lower);
+}
+
+// Maps recruitment notices directly to authoritative Central & State government portals
+function resolveOfficialGovtDetails(title, type) {
+    const t = (title || "").toLowerCase();
+
+    // Default Fallback: National Government Portal
+    let dept = "Government Recruitment Department";
+    let applyUrl = "https://www.india.gov.in";
+    let webUrl = "https://www.india.gov.in";
+    let pdfUrl = "https://www.india.gov.in";
+    let tag = "Graduate";
+
+    // 1. SSC (Staff Selection Commission)
+    if (/\b(?:ssc|cgl|chsl|cpo|mts|selection posts?)\b/i.test(t) || (/\b(?:gd|stenographer|havaldar)\b/i.test(t) && !/up police|upsssc/i.test(t))) {
+        dept = "Staff Selection Commission (SSC)";
+        applyUrl = "https://ssc.gov.in";
+        webUrl = "https://ssc.gov.in";
+        pdfUrl = "https://ssc.gov.in";
+        tag = /\b(?:10th|12th|mts|gd|chsl)\b/i.test(t) ? "10th/12th Pass" : "Graduate";
+    }
+    // 2. High Courts
+    else if (/\b(?:allahabad hc|ahc|high court|mphc)\b/i.test(t)) {
+        if (/mphc|mp high court/i.test(t)) {
+            dept = "High Court of Madhya Pradesh (MPHC)";
+            applyUrl = "https://mphc.gov.in";
+            webUrl = "https://mphc.gov.in";
+        } else {
+            dept = "High Court of Judicature at Allahabad";
+            applyUrl = "https://allahabadhighcourt.in";
+            webUrl = "https://allahabadhighcourt.in";
+        }
+        pdfUrl = webUrl;
+        tag = "Graduate";
+    }
+    // 3. Research & Technical Bodies (CSIR, DRDO, ISRO)
+    else if (/\b(?:csir|igib|drdo|isro)\b/i.test(t)) {
+        if (/isro/i.test(t)) {
+            dept = "Indian Space Research Organisation (ISRO)";
+            applyUrl = "https://www.isro.gov.in/Careers.html";
+            webUrl = "https://www.isro.gov.in";
+        } else if (/drdo/i.test(t)) {
+            dept = "Defence Research & Development Organisation (DRDO)";
+            applyUrl = "https://drdo.gov.in/careers";
+            webUrl = "https://drdo.gov.in";
+        } else {
+            dept = "Council of Scientific and Industrial Research (CSIR)";
+            applyUrl = "https://www.csir.res.in";
+            webUrl = "https://www.csir.res.in";
+        }
+        pdfUrl = webUrl;
+        tag = "Engineering/Diploma";
+    }
+    // 4. Railways (RRB / RRC)
+    else if (/\b(?:railway|rrb|rrc|ntpc|alp|station master|group d|paramedical)\b/i.test(t) || (/\btechnician\b/i.test(t) && !/csir/i.test(t))) {
+        dept = "Railway Recruitment Boards (RRB)";
+        applyUrl = "https://www.rrbapply.gov.in";
+        webUrl = "https://indianrailways.gov.in";
+        pdfUrl = "https://www.rrbapply.gov.in";
+        tag = "Railway";
+    }
+    // 5. UPSC (Union Public Service Commission)
+    else if (/\b(?:upsc|civil services|ias|ifs|ips|nda|cds|cms|ies)\b/i.test(t)) {
+        dept = "Union Public Service Commission (UPSC)";
+        applyUrl = "https://upsconline.nic.in";
+        webUrl = "https://upsc.gov.in";
+        pdfUrl = "https://upsc.gov.in";
+        tag = "Graduate";
+    }
+    // 6. UP Police & Subordinate
+    else if (/\b(?:up police|uppbpb|up sub inspector|up si|up constable|fireman|jail warder)\b/i.test(t)) {
+        dept = "UP Police Recruitment & Promotion Board (UPPRPB)";
+        applyUrl = "https://uppbpb.gov.in";
+        webUrl = "https://uppbpb.gov.in";
+        pdfUrl = "https://uppbpb.gov.in";
+        tag = "Defence/Police";
+    }
+    // 7. UPSSSC (Uttar Pradesh Subordinate Services)
+    else if (/\b(?:upsssc|pet|lekhpal|vdo|junior assistant|lower pcs|cane supervisor|ganna|moharir|havildar instructor|platoon commander|veterinary|food)\b/i.test(t)) {
+        dept = "Uttar Pradesh Subordinate Services Selection Commission (UPSSSC)";
+        applyUrl = "https://upsssc.gov.in";
+        webUrl = "https://upsssc.gov.in";
+        pdfUrl = "https://upsssc.gov.in";
+        tag = "Graduate";
+    }
+    // 8. UPPSC (Uttar Pradesh Public Service Commission)
+    else if (/\b(?:uppsc|ro\s*[\/-]?\s*aro|pcs|pcs\s*j|civil judge|pre exam)\b/i.test(t)) {
+        dept = "Uttar Pradesh Public Service Commission (UPPSC)";
+        applyUrl = "https://uppsc.up.nic.in";
+        webUrl = "https://uppsc.up.nic.in";
+        pdfUrl = "https://uppsc.up.nic.in";
+        tag = "Graduate";
+    }
+    // 9. UP Education (UPESSC / UPTET / Super TET / TGT / PGT / DELED / Primary Teacher)
+    else if (/\b(?:upessc|uptet|super tet|up tgt|up pgt|up assistant teacher|up primary teacher|up btc|up deled|up special tet|ecce educator|kgbv)\b/i.test(t)) {
+        dept = "UP Education Services Selection Commission (UPESSC)";
+        applyUrl = "https://updeled.gov.in";
+        webUrl = "https://updeled.gov.in";
+        pdfUrl = "https://updeled.gov.in";
+        tag = "Teaching";
+    }
+    // 10. Bihar (BPSC, BSEB, Bihar Police)
+    else if (/\b(?:bpsc|bihar|bseb|aedo|tre\b|sav jamui|bihar police|bpssc)\b/i.test(t)) {
+        dept = "Bihar Public Service Commission (BPSC)";
+        applyUrl = "https://bpsc.bih.nic.in";
+        webUrl = "https://bpsc.bih.nic.in";
+        pdfUrl = "https://bpsc.bih.nic.in";
+        tag = "Graduate";
+    }
+    // 11. Rajasthan (RPSC, RSSB, RSMSSB, Rajasthan CET, SET)
+    else if (/\b(?:rpsc|rssb|rsmssb|rajasthan|ras|cet|raj)\b/i.test(t)) {
+        dept = "Rajasthan Public Service Commission (RPSC)";
+        applyUrl = "https://sso.rajasthan.gov.in";
+        webUrl = "https://rpsc.rajasthan.gov.in";
+        pdfUrl = "https://rpsc.rajasthan.gov.in";
+        tag = "Graduate";
+    }
+    // 12. Haryana (HSSC, HPSC, HTET)
+    else if (/\b(?:hssc|hpsc|htet|haryana)\b/i.test(t)) {
+        dept = "Haryana Staff Selection Commission (HSSC)";
+        applyUrl = "https://hssc.gov.in";
+        webUrl = "https://hssc.gov.in";
+        pdfUrl = "https://hssc.gov.in";
+        tag = "Graduate";
+    }
+    // 13. Delhi (DSSSB)
+    else if (/\b(?:dsssb|delhi)\b/i.test(t)) {
+        dept = "Delhi Subordinate Services Selection Board (DSSSB)";
+        applyUrl = "https://dsssbonline.nic.in";
+        webUrl = "https://dsssb.delhi.gov.in";
+        pdfUrl = "https://dsssb.delhi.gov.in";
+        tag = "Graduate";
+    }
+    // 14. Uttarakhand (UKSSSC, UKPSC)
+    else if (/\b(?:uksssc|ukpsc|uttarakhand)\b/i.test(t)) {
+        dept = "Uttarakhand Subordinate Service Selection Commission";
+        applyUrl = "https://sssc.uk.gov.in";
+        webUrl = "https://sssc.uk.gov.in";
+        pdfUrl = "https://sssc.uk.gov.in";
+        tag = "Graduate";
+    }
+    // 15. Madhya Pradesh (MPESB, MPPSC, MP Police, Vyapam)
+    else if (/\b(?:mpesb|mppsc|mp police|vyapam|madhya pradesh|cpct)\b/i.test(t)) {
+        dept = "Madhya Pradesh Employees Selection Board (MPESB)";
+        applyUrl = "https://esb.mp.gov.in";
+        webUrl = "https://mponline.gov.in";
+        pdfUrl = "https://esb.mp.gov.in";
+        tag = "Graduate";
+    }
+    // 16. NTA & Central Testing (CTET, CSIR NET, UGC NET, JEE, NEET, CMAT, Sainik School)
+    else if (/\b(?:nta|ctet|ugc net|csir net|jee|neet|cmat|cuet|sainik school|aissee|shrestha|niftee)\b/i.test(t)) {
+        dept = "National Testing Agency (NTA)";
+        applyUrl = /\bctet\b/i.test(t) ? "https://ctet.nic.in" : "https://exams.nta.ac.in";
+        webUrl = "https://nta.ac.in";
+        pdfUrl = applyUrl;
+        tag = "All India";
+    }
+    // 17. Defence & Armed Forces (Army, Navy, Air Force, Agniveer, CISF, BSF, CRPF, ITBP, SSB)
+    else if (/\b(?:army|navy|air force|airforce|vayu|agniveer|cisf|bsf|crpf|itbp|ssb|defence|acccee)\b/i.test(t)) {
+        if (/air force|airforce|vayu/i.test(t)) {
+            dept = "Indian Air Force (IAF)";
+            applyUrl = "https://agnipathvayu.cdac.in";
+            webUrl = "https://indianairforce.nic.in";
+        } else if (/navy/i.test(t)) {
+            dept = "Indian Navy";
+            applyUrl = "https://joinindiannavy.gov.in";
+            webUrl = "https://joinindiannavy.gov.in";
+        } else {
+            dept = "Indian Army & Defence Forces";
+            applyUrl = "https://joinindianarmy.nic.in";
+            webUrl = "https://joinindianarmy.nic.in";
+        }
+        pdfUrl = applyUrl;
+        tag = "Defence/Police";
+    }
+    // 18. Banking (IBPS, SBI, RBI, NABARD, Bank, Exim)
+    else if (/\b(?:ibps|sbi|rbi|nabard|bank|po\b|clerk|specialist officer|probationary|cooperative bank|exim bank)\b/i.test(t)) {
+        if (/sbi/i.test(t)) {
+            dept = "State Bank of India (SBI)";
+            applyUrl = "https://sbi.co.in/web/careers";
+            webUrl = "https://sbi.co.in";
+        } else if (/rbi/i.test(t)) {
+            dept = "Reserve Bank of India (RBI)";
+            applyUrl = "https://opportunities.rbi.org.in";
+            webUrl = "https://rbi.org.in";
+        } else {
+            dept = "Institute of Banking Personnel Selection (IBPS)";
+            applyUrl = "https://ibps.in";
+            webUrl = "https://ibps.in";
+        }
+        pdfUrl = applyUrl;
+        tag = "Graduate";
+    }
+    // 19. Academic & General Institutions (Universities, NIELIT)
+    else if (/\b(?:university|prsu|vbspu|csjmu|nielit|ccc|clat)\b/i.test(t)) {
+        dept = "Central/State Academic Board";
+        applyUrl = "https://www.india.gov.in";
+        webUrl = "https://www.india.gov.in";
+        pdfUrl = "https://www.india.gov.in";
+        tag = "Graduate";
+    }
+
+    return { dept, applyUrl, webUrl, pdfUrl, tag };
+}
+
+// Sanitize post URLs: Any competitor URL (sarkariresult.com, rojgarresult.com) is rewritten to official government portals
+function sanitizeJobPost(p) {
+    if (!p) return p;
+    const needsUrlFix = (
+        !p.applyUrl ||
+        p.applyUrl === '#' ||
+        /sarkariresult|rojgarresult|tinyurl/i.test(p.applyUrl) ||
+        /sarkariresult|rojgarresult|tinyurl/i.test(p.webUrl || '') ||
+        /sarkariresult|rojgarresult|tinyurl/i.test(p.pdfUrl || '')
+    );
+
+    if (needsUrlFix) {
+        const official = resolveOfficialGovtDetails(p.title, p.type);
+        p.applyUrl = official.applyUrl;
+        p.webUrl = official.webUrl;
+        p.pdfUrl = official.pdfUrl;
+        if (!p.dept || p.dept === 'Government Recruitment' || /sarkari/i.test(p.dept)) {
+            p.dept = official.dept;
+        }
+    }
+    return p;
+}
 
 function loadPostsFromStorage() {
     // Purge older legacy caches to ensure latest updates reflect immediately
@@ -1282,14 +1547,22 @@ function loadPostsFromStorage() {
         localStorage.removeItem("sarkari_posts_v1");
         localStorage.removeItem("sarkari_posts_v2");
         localStorage.removeItem("sarkari_posts_v3");
+        localStorage.removeItem("sarkari_posts_v4_live");
+        localStorage.removeItem("sarkari_posts_v5");
     } catch(e) {}
 
     const todayStr = getTodayDateString();
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
         try {
-            posts = JSON.parse(stored);
-            if (!Array.isArray(posts) || posts.length < DEFAULT_POSTS.length) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                // Filter out any junk/competitor items and sanitize all URLs
+                posts = parsed.filter(isCleanJobPost).map(sanitizeJobPost);
+                if (posts.length < DEFAULT_POSTS.length) {
+                    posts = [...posts, ...DEFAULT_POSTS.slice(posts.length)];
+                }
+            } else {
                 posts = [...DEFAULT_POSTS];
             }
         } catch (e) {
@@ -1724,14 +1997,22 @@ function openJobDetailById(jobId) {
     document.getElementById("modalTotalPosts").textContent = job.posts || 'Refer to Notification';
     document.getElementById("modalEligibility").textContent = job.eligibility || 'Candidate must possess required educational degree/diploma from recognized board/university.';
 
+    const sanitizedJob = sanitizeJobPost(job);
+
     const applyBtn = document.getElementById("modalApplyBtn");
-    applyBtn.href = job.applyUrl || '#';
+    applyBtn.href = sanitizedJob.applyUrl || '#';
+    applyBtn.target = "_blank";
+    applyBtn.rel = "noopener noreferrer";
 
     const pdfBtn = document.getElementById("modalPdfBtn");
-    pdfBtn.href = job.pdfUrl || job.applyUrl || '#';
+    pdfBtn.href = sanitizedJob.pdfUrl || sanitizedJob.applyUrl || '#';
+    pdfBtn.target = "_blank";
+    pdfBtn.rel = "noopener noreferrer";
 
     const webBtn = document.getElementById("modalWebBtn");
-    webBtn.href = job.webUrl || job.applyUrl || '#';
+    webBtn.href = sanitizedJob.webUrl || sanitizedJob.applyUrl || '#';
+    webBtn.target = "_blank";
+    webBtn.rel = "noopener noreferrer";
 
     // Update Bookmark icon state
     updateModalBookmarkIcon(job.id);
@@ -2518,13 +2799,15 @@ async function syncLiveFeeds() {
             let hasNewItems = false;
             const reversed = [...data.items].reverse();
             reversed.forEach(incoming => {
-                const normIncoming = incoming.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!isCleanJobPost(incoming)) return;
+                const cleanItem = sanitizeJobPost(incoming);
+                const normIncoming = cleanItem.title.toLowerCase().replace(/[^a-z0-9]/g, '');
                 const exists = posts.some(p => {
                     const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
                     return normP === normIncoming;
                 });
                 if (!exists) {
-                    posts.unshift(incoming);
+                    posts.unshift(cleanItem);
                     hasNewItems = true;
                 }
             });
@@ -2563,13 +2846,15 @@ async function triggerManualSync() {
             let added = 0;
             const reversed = [...data.items].reverse();
             reversed.forEach(incoming => {
-                const normIncoming = incoming.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!isCleanJobPost(incoming)) return;
+                const cleanItem = sanitizeJobPost(incoming);
+                const normIncoming = cleanItem.title.toLowerCase().replace(/[^a-z0-9]/g, '');
                 const exists = posts.some(p => {
                     const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
                     return normP === normIncoming;
                 });
                 if (!exists) {
-                    posts.unshift(incoming);
+                    posts.unshift(cleanItem);
                     added++;
                 }
             });
