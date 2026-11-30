@@ -1750,6 +1750,9 @@ function openJobDetailById(jobId) {
     const modal = document.getElementById("jobModal");
     modal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    try {
+        history.replaceState(null, '', `#job-${job.id}`);
+    } catch(e) {}
     lucide.createIcons();
 }
 
@@ -1757,6 +1760,11 @@ function closeModal() {
     const modal = document.getElementById("jobModal");
     modal.classList.add("hidden");
     document.body.style.overflow = "auto";
+    try {
+        if (window.location.hash.startsWith("#job-")) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+    } catch(e) {}
 }
 
 // BOOKMARKING / SAVING JOBS
@@ -1992,13 +2000,20 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-// 3. Secret URL Hash Trigger (Visiting site with #admin or #owner)
+// 3. Secret URL Hash Trigger (Visiting site with #admin or #owner) & Deep Linking for Jobs
 function checkUrlAdminHash() {
     const hash = window.location.hash.toLowerCase();
     if (hash === "#admin" || hash === "#owner") {
         if (!isOwnerLoggedIn()) {
             openAdminLoginModal();
         }
+    } else if (hash.startsWith("#job-")) {
+        const jobId = window.location.hash.replace("#job-", "");
+        setTimeout(() => {
+            if (typeof openJobDetailById === "function") {
+                openJobDetailById(jobId);
+            }
+        }, 150);
     }
 }
 window.addEventListener("hashchange", checkUrlAdminHash);
