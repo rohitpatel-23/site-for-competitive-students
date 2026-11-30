@@ -1,6 +1,7 @@
 {
   "name": "sarkari-job-portal",
   "version": "1.0.0",
+  "type": "module",
   "description": "Sarkari Job & Result Web Portal with Live Updates",
   "scripts": {
     "start": "npx serve ."

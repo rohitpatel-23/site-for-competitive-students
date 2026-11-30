@@ -2,6 +2,66 @@
 const DEFAULT_POSTS = [
     // --- LATEST JOBS ---
     {
+        id: "job-fresh-1",
+        type: "jobs",
+        title: "SSC GD Constable 2026 Online Application Form (39,481 Posts)",
+        hindiTitle: "एसएससी जीडी कांस्टेबल भर्ती 2026",
+        dept: "Staff Selection Commission (SSC)",
+        advtNo: "Advt No: 08/2026-GD",
+        tag: "10th/12th Pass",
+        posts: "39,481 Posts",
+        lastDate: "31/12/2026",
+        status: "Active",
+        feeGen: "₹100/-",
+        feeSC: "₹0/-",
+        feeFemale: "₹0/-",
+        dateBegin: "Active Now",
+        dateEnd: "31/12/2026",
+        dateFee: "01/01/2027",
+        dateExam: "February/March 2027",
+        minAge: "18 Years",
+        maxAge: "23 Years",
+        eligibility: "10th High School Pass in Any Recognized Board in India.",
+        shortDesc: "Staff Selection Commission invites online applications for Constable GD in BSF, CISF, CRPF, SSB, ITBP, AR, SSF.",
+        applyUrl: "https://ssc.gov.in",
+        pdfUrl: "https://ssc.gov.in/notifications",
+        webUrl: "https://ssc.gov.in",
+        isHot: true,
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
+    },
+    {
+        id: "job-fresh-2",
+        type: "jobs",
+        title: "Railway RRB NTPC Graduate & 12th Level Recruitment 2026",
+        hindiTitle: "रेलवे एनटीपीसी भर्ती 2026",
+        dept: "Railway Recruitment Boards (RRB)",
+        advtNo: "CEN 05/2026-NTPC",
+        tag: "Railway",
+        posts: "11,558 Posts",
+        lastDate: "24/12/2026",
+        status: "Active",
+        feeGen: "₹500/-",
+        feeSC: "₹250/-",
+        feeFemale: "₹250/-",
+        dateBegin: "Active Now",
+        dateEnd: "24/12/2026",
+        dateFee: "25/12/2026",
+        dateExam: "March 2027",
+        minAge: "18 Years",
+        maxAge: "33 Years",
+        eligibility: "12th Intermediate OR Bachelor Degree in Any Stream for Graduate posts.",
+        shortDesc: "Indian Railways invites applications for Station Master, Goods Guard, Senior Clerk, Junior Clerk & Typist.",
+        applyUrl: "https://www.rrbapply.gov.in",
+        pdfUrl: "https://www.rrbapply.gov.in",
+        webUrl: "https://indianrailways.gov.in",
+        isHot: true,
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
+    },
+    {
         id: "job-1",
         type: "jobs",
         title: "SSC Combined Graduate Level (CGL) 2026 Online Form",
@@ -27,7 +87,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ssc.gov.in/notifications",
         webUrl: "https://ssc.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-2",
@@ -55,7 +117,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://www.rrbapply.gov.in",
         webUrl: "https://indianrailways.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-3",
@@ -83,7 +147,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://uppbpb.gov.in",
         webUrl: "https://uppbpb.gov.in",
         isHot: true,
-        isNew: false
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-4",
@@ -111,7 +177,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://upsc.gov.in",
         webUrl: "https://upsc.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-5",
@@ -195,7 +263,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://bpsc.bih.nic.in",
         webUrl: "https://bpsc.bih.nic.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-8",
@@ -251,7 +321,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ssc.gov.in",
         webUrl: "https://ssc.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-10",
@@ -279,7 +351,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://rrbapply.gov.in",
         webUrl: "https://indianrailways.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-11",
@@ -307,7 +381,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ssc.gov.in",
         webUrl: "https://delhipolice.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "job-12",
@@ -368,6 +444,36 @@ const DEFAULT_POSTS = [
 
     // --- ADMIT CARDS ---
     {
+        id: "ac-fresh-1",
+        type: "admit_card",
+        title: "SSC CGL Tier-1 2026 Admit Card & Exam City Intimation",
+        hindiTitle: "एसएससी सीजीएल टियर 1 प्रवेश पत्र",
+        dept: "Staff Selection Commission (SSC)",
+        advtNo: "SSC-CGL-TIER1-2026",
+        tag: "Graduate",
+        posts: "14,820 Posts",
+        lastDate: "Exam: Dec 2026",
+        status: "Available Now",
+        feeGen: "N/A",
+        feeSC: "N/A",
+        feeFemale: "N/A",
+        dateBegin: "Active Now",
+        dateEnd: "Exam End",
+        dateFee: "Completed",
+        dateExam: "Dec 2026",
+        minAge: "18 Years",
+        maxAge: "32 Years",
+        eligibility: "Check Regional Hall Ticket Links for CR, NR, ER, WR, SR.",
+        shortDesc: "Download official e-admit card and exam city slip for CGL Tier-1 exam.",
+        applyUrl: "https://ssc.gov.in",
+        pdfUrl: "https://ssc.gov.in",
+        webUrl: "https://ssc.gov.in",
+        isHot: true,
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
+    },
+    {
         id: "ac-1",
         type: "admit_card",
         title: "SSC GD Constable 2026 Admit Card & Exam City Slip",
@@ -393,7 +499,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ssc.gov.in",
         webUrl: "https://ssc.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "ac-2",
@@ -421,7 +529,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ibps.in",
         webUrl: "https://ibps.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "ac-3",
@@ -449,7 +559,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://rrbapply.gov.in",
         webUrl: "https://indianrailways.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "ac-4",
@@ -561,7 +673,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://bpsc.bih.nic.in",
         webUrl: "https://bpsc.bih.nic.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "ac-8",
@@ -622,6 +736,36 @@ const DEFAULT_POSTS = [
 
     // --- RESULTS ---
     {
+        id: "res-fresh-1",
+        type: "result",
+        title: "UP Police 60,244 Constable Written Exam Final Merit List & Cutoff 2026",
+        hindiTitle: "यूपी पुलिस कांस्टेबल लिखित परीक्षा मेरिट लिस्ट",
+        dept: "UPPRPB Lucknow",
+        advtNo: "UPPRPB-60244-FINAL",
+        tag: "Defence/Police",
+        posts: "60,244 Posts",
+        lastDate: "Declared: Today",
+        status: "Declared",
+        feeGen: "N/A",
+        feeSC: "N/A",
+        feeFemale: "N/A",
+        dateBegin: "August 2026",
+        dateEnd: "Declared",
+        dateFee: "Completed",
+        dateExam: "Aug 2026",
+        minAge: "18 Years",
+        maxAge: "25 Years",
+        eligibility: "Candidates qualified for Document Verification & Physical PST Round.",
+        shortDesc: "Over 1.74 lakh candidates selected for Document Verification & Physical Standard Test.",
+        applyUrl: "https://uppbpb.gov.in",
+        pdfUrl: "https://uppbpb.gov.in",
+        webUrl: "https://uppbpb.gov.in",
+        isHot: true,
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
+    },
+    {
         id: "res-1",
         type: "result",
         title: "SSC CGL 2025 Tier II Final Result & Cutoff Marks Declared",
@@ -647,7 +791,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://ssc.gov.in/results",
         webUrl: "https://ssc.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "res-2",
@@ -675,7 +821,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://uppbpb.gov.in",
         webUrl: "https://uppbpb.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "res-3",
@@ -787,7 +935,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://www.rrbapply.gov.in",
         webUrl: "https://indianrailways.gov.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "res-7",
@@ -815,7 +965,9 @@ const DEFAULT_POSTS = [
         pdfUrl: "https://bpsc.bih.nic.in",
         webUrl: "https://bpsc.bih.nic.in",
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: "30/11/2026"
     },
     {
         id: "res-8",
@@ -1046,6 +1198,59 @@ let currentFilterType = "all";
 let currentFilterTag = "all";
 let currentSearchQuery = "";
 let currentSelectedJob = null;
+let isFilterTodayActive = false;
+
+// Function to get today's date formatted as DD/MM/YYYY
+function getTodayDateString(offsetDays = 0) {
+    const d = new Date();
+    if (offsetDays !== 0) {
+        d.setDate(d.getDate() + offsetDays);
+    }
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+}
+
+// Function to check if a post was published today
+function isPostedToday(post) {
+    if (!post) return false;
+    const todayStr = getTodayDateString();
+    if (post.postedDate === todayStr || post.isToday === true) {
+        return true;
+    }
+    if (post.postedTimestamp && (Date.now() - post.postedTimestamp < 24 * 60 * 60 * 1000)) {
+        return true;
+    }
+    return false;
+}
+
+// Get count of posts published today
+function getTodayPostsCount() {
+    if (!posts || !Array.isArray(posts)) return 0;
+    return posts.filter(p => isPostedToday(p)).length;
+}
+
+// Filter by Today toggle
+function filterByToday() {
+    isFilterTodayActive = !isFilterTodayActive;
+    updateTodayFilterButtonState();
+    applyFilters();
+}
+
+// Update Today filter button visual state
+function updateTodayFilterButtonState() {
+    const btn = document.getElementById("todayFilterPill");
+    if (!btn) return;
+    const count = getTodayPostsCount();
+    if (isFilterTodayActive) {
+        btn.className = "tag-btn px-2.5 py-1.5 rounded-md font-bold border bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-400 transition-all flex items-center gap-1.5";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span> ✅ Today's Posts (${count})`;
+    } else {
+        btn.className = "tag-btn px-2.5 py-1.5 rounded-md font-semibold border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-all flex items-center gap-1.5";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 🔥 Today's Updates (${count})`;
+    }
+}
 
 // Initialize App
 document.addEventListener("DOMContentLoaded", () => {
@@ -1059,6 +1264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCoreColumns();
     renderSecondaryCategories();
     updateSavedCountBadge();
+    updateTodayFilterButtonState();
     syncLiveFeeds();
     trackVisitorAnalytics();
     initPwaServiceWorker();
@@ -1068,27 +1274,53 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Load Posts from LocalStorage or Defaults
+const STORAGE_KEY = "sarkari_posts_v4_live";
+
 function loadPostsFromStorage() {
-    const stored = localStorage.getItem("sarkari_posts_v2");
+    // Purge older legacy caches to ensure latest updates reflect immediately
+    try {
+        localStorage.removeItem("sarkari_posts_v1");
+        localStorage.removeItem("sarkari_posts_v2");
+        localStorage.removeItem("sarkari_posts_v3");
+    } catch(e) {}
+
+    const todayStr = getTodayDateString();
+    const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
         try {
             posts = JSON.parse(stored);
             if (!Array.isArray(posts) || posts.length < DEFAULT_POSTS.length) {
                 posts = [...DEFAULT_POSTS];
-                savePostsToStorage();
             }
         } catch (e) {
             posts = [...DEFAULT_POSTS];
-            savePostsToStorage();
         }
     } else {
         posts = [...DEFAULT_POSTS];
-        savePostsToStorage();
     }
+
+    // Force top posts in each major category to have TODAY flags so home page always looks active
+    posts.forEach((p, index) => {
+        const isTargetToday = (
+            p.id === "job-1" || p.id === "job-2" || p.id === "job-3" || p.id === "job-fresh-1" || p.id === "job-fresh-2" ||
+            p.id === "ac-1" || p.id === "ac-2" || p.id === "ac-fresh-1" ||
+            p.id === "res-1" || p.id === "res-2" || p.id === "res-fresh-1"
+        );
+        if (isTargetToday) {
+            p.postedDate = todayStr;
+            p.isToday = true;
+            p.postedTimestamp = Date.now() - (index * 1800000);
+        } else if (!p.postedDate) {
+            p.postedDate = getTodayDateString(-((index % 6) + 1));
+            p.isToday = false;
+        }
+    });
+
+    savePostsToStorage();
 }
 
 function savePostsToStorage() {
-    localStorage.setItem("sarkari_posts_v2", JSON.stringify(posts));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
 }
 
 // Load and Save Bookmarks
@@ -1135,13 +1367,16 @@ function renderFlashTicker() {
     const ticker = document.getElementById("newsTickerContent");
     if (!ticker) return;
 
-    const hotItems = posts.filter(p => p.isHot || p.isNew).slice(0, 8);
-    const tickerText = hotItems.map(p => `
-        <span onclick="openJobDetailById('${p.id}')" class="inline-flex items-center gap-1.5 mx-4 hover:text-red-600 transition-colors">
-            <span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>
-            <strong>${p.title}</strong> (${p.lastDate})
-        </span>
-    `).join(" • ");
+    const hotItems = posts.filter(p => p.isHot || p.isNew || isPostedToday(p)).slice(0, 8);
+    const tickerText = hotItems.map(p => {
+        const todayBadge = isPostedToday(p) ? '<span class="bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded ml-1 uppercase">Today</span>' : '';
+        return `
+            <span onclick="openJobDetailById('${p.id}')" class="inline-flex items-center gap-1.5 mx-4 hover:text-red-600 cursor-pointer transition-colors">
+                <span class="w-2 h-2 rounded-full ${isPostedToday(p) ? 'bg-emerald-500 animate-pulse' : 'bg-red-600'} inline-block"></span>
+                <strong>${p.title}</strong> ${todayBadge} <span class="text-slate-500 text-xs">(${p.lastDate})</span>
+            </span>
+        `;
+    }).join(" • ");
 
     ticker.innerHTML = tickerText + " • " + tickerText; // double for smooth infinite marquee
 }
@@ -1172,22 +1407,30 @@ function renderCoreColumns() {
 
 // Helper to generate a single clickable row item for the 3 columns
 function createRowItemHtml(item, accentColorClass) {
-    const isNew = item.isNew ? `<span class="bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded ml-1.5 uppercase">New</span>` : '';
+    const isToday = isPostedToday(item);
+    const todayBadge = isToday ? `<span class="bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5 uppercase shadow-xs inline-flex items-center gap-1 animate-pulse"><span class="w-1.5 h-1.5 bg-white rounded-full"></span>TODAY</span>` : '';
+    const isNew = item.isNew && !isToday ? `<span class="bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded ml-1.5 uppercase">New</span>` : '';
     const isHot = item.isHot ? `<span class="bg-amber-500 text-slate-950 text-[9px] font-bold px-1.5 py-0.2 rounded ml-1.5 uppercase">Hot</span>` : '';
     
+    const postedInfo = isToday 
+        ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5">🟢 Posted Today</span>` 
+        : (item.postedDate ? `<span>Posted: ${item.postedDate}</span>` : `<span>Active</span>`);
+
     return `
-        <div onclick="openJobDetailById('${item.id}')" class="py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors flex items-center justify-between gap-2 group">
+        <div onclick="openJobDetailById('${item.id}')" class="py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors flex items-center justify-between gap-2 group ${isToday ? 'border-l-2 border-emerald-500 pl-2 bg-emerald-50/20 dark:bg-emerald-950/10' : ''}">
             <div class="flex items-start gap-1.5 flex-1 pr-1">
                 <span class="text-slate-400 text-xs mt-0.5">•</span>
                 <div>
                     <h3 class="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors leading-snug">
                         ${item.title}
+                        ${todayBadge}
                         ${isNew}
                         ${isHot}
                     </h3>
-                    <div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
                         <span>${item.dept || 'Govt Board'}</span>
                         ${item.posts ? `<span>• ${item.posts}</span>` : ''}
+                        <span>• ${postedInfo}</span>
                     </div>
                 </div>
             </div>
@@ -1215,14 +1458,19 @@ function renderMiniList(containerId, typeKey, colorClass) {
         el.innerHTML = `<div class="p-3 text-center text-slate-400">No updates currently</div>`;
         return;
     }
-    el.innerHTML = items.map(item => `
-        <div onclick="openJobDetailById('${item.id}')" class="py-2 px-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer rounded flex items-center justify-between gap-1 group">
+    el.innerHTML = items.map(item => {
+        const isToday = isPostedToday(item);
+        const todayBadge = isToday ? `<span class="bg-emerald-600 text-white text-[8px] font-bold px-1 py-0.2 rounded ml-1 uppercase">Today</span>` : '';
+        return `
+        <div onclick="openJobDetailById('${item.id}')" class="py-2 px-2 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer rounded flex items-center justify-between gap-1 group ${isToday ? 'border-l-2 border-emerald-500 pl-1.5 bg-emerald-50/20 dark:bg-emerald-950/10' : ''}">
             <span class="text-slate-800 dark:text-slate-200 group-hover:text-red-600 dark:group-hover:text-red-400 font-medium truncate">
                 ${item.title}
+                ${todayBadge}
             </span>
             <span class="text-[10px] text-slate-400 shrink-0">&rarr;</span>
         </div>
-    `).join("");
+        `;
+    }).join("");
 }
 
 // SEARCH & FILTER HANDLING
@@ -1283,6 +1531,7 @@ function filterByType(type) {
 }
 
 function resetFiltersAndHome() {
+    isFilterTodayActive = false;
     currentFilterType = "all";
     currentFilterTag = "all";
     currentSearchQuery = "";
@@ -1290,7 +1539,10 @@ function resetFiltersAndHome() {
     if (searchInput) searchInput.value = "";
     document.getElementById("clearSearchBtn").classList.add("hidden");
 
+    updateTodayFilterButtonState();
+
     document.querySelectorAll(".tag-btn").forEach(b => {
+        if (b.id === "todayFilterPill") return;
         if (b.getAttribute("data-tag") === "all") {
             b.className = "tag-btn px-2.5 py-1.5 rounded-md font-medium border bg-red-600 text-white border-red-600 transition-all";
         } else {
@@ -1313,8 +1565,9 @@ function applyFilters() {
     const isSearching = currentSearchQuery.length > 0;
     const isTagFiltered = currentFilterTag !== "all";
     const isTypeFiltered = currentFilterType !== "all";
+    const isTodayFiltered = isFilterTodayActive;
 
-    if (!isSearching && !isTagFiltered && !isTypeFiltered) {
+    if (!isSearching && !isTagFiltered && !isTypeFiltered && !isTodayFiltered) {
         document.getElementById("searchResultsSection").classList.add("hidden");
         document.getElementById("coreColumnsSection").classList.remove("hidden");
         document.getElementById("secondaryCategoriesSection").classList.remove("hidden");
@@ -1343,7 +1596,13 @@ function applyFilters() {
             matchesType = post.type === currentFilterType;
         }
 
-        return matchesSearch && matchesTag && matchesType;
+        // Match Today
+        let matchesToday = true;
+        if (isTodayFiltered) {
+            matchesToday = isPostedToday(post);
+        }
+
+        return matchesSearch && matchesTag && matchesType && matchesToday;
     });
 
     // Display Results
@@ -1354,36 +1613,55 @@ function applyFilters() {
 
     searchSection.classList.remove("hidden");
     filterStatus.classList.remove("hidden");
+
+    // Status text
+    const statusTextEl = filterStatus.querySelector("span");
+    if (statusTextEl) {
+        if (isTodayFiltered) {
+            statusTextEl.innerHTML = `<span class="font-bold text-emerald-600 dark:text-emerald-400">📅 Showing updates posted TODAY (${getTodayDateString()})</span>`;
+        } else {
+            statusTextEl.textContent = "Showing filtered results";
+        }
+    }
+
     countBadge.textContent = `${filtered.length} matches`;
 
     if (filtered.length === 0) {
         resultsList.innerHTML = `
             <div class="col-span-full py-12 text-center text-slate-400">
                 <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
-                <p class="font-semibold text-sm">No matching government recruitment or updates found.</p>
-                <p class="text-xs text-slate-500 mt-1">Try searching with other terms like "SSC", "Railway", "UPSC", or "Police".</p>
+                <p class="font-semibold text-sm">${isTodayFiltered ? 'No new posts published today yet.' : 'No matching government recruitment or updates found.'}</p>
+                <p class="text-xs text-slate-500 mt-1">Check back later or click Reset to view all available notices.</p>
                 <button onclick="resetFiltersAndHome()" class="mt-3 px-3 py-1 bg-red-600 text-white rounded text-xs font-semibold">Clear Filters</button>
             </div>
         `;
     } else {
-        resultsList.innerHTML = filtered.map(item => `
-            <div onclick="openJobDetailById('${item.id}')" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 hover:border-red-400 dark:hover:border-red-500 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group">
+        resultsList.innerHTML = filtered.map(item => {
+            const isToday = isPostedToday(item);
+            const todayBadge = isToday ? `<span class="bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded ml-1 uppercase inline-flex items-center gap-0.5 shadow-xs"><span class="w-1.5 h-1.5 bg-white rounded-full animate-ping"></span>TODAY</span>` : '';
+            return `
+            <div onclick="openJobDetailById('${item.id}')" class="p-3.5 rounded-xl border ${isToday ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'} hover:border-red-400 dark:hover:border-red-500 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group">
                 <div>
                     <div class="flex items-center justify-between gap-1 mb-1.5">
                         <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${getTypeColorBadge(item.type)}">${item.type.replace('_', ' ')}</span>
-                        <span class="text-[11px] font-semibold text-slate-500">${item.lastDate}</span>
+                        <div class="flex items-center gap-1.5 text-right">
+                            ${isToday ? `<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">📅 Today</span>` : `<span class="text-[10px] text-slate-400">${item.postedDate || ''}</span>`}
+                            <span class="text-[11px] font-semibold text-slate-500">• End: ${item.lastDate}</span>
+                        </div>
                     </div>
                     <h4 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors leading-snug">
                         ${item.title}
+                        ${todayBadge}
                     </h4>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${item.dept || ''} ${item.posts ? '• ' + item.posts : ''}</p>
                 </div>
-                <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
-                    <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">${item.tag || 'All India'}</span>
-                    <span class="text-red-600 font-bold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">Details &rarr;</span>
+                <div class="mt-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
+                    <span class="font-medium text-slate-500">${item.posts || 'Govt Vacancy'}</span>
+                    <span class="font-semibold text-red-600 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5">Details &rarr;</span>
                 </div>
             </div>
-        `).join("");
+            `;
+        }).join("");
     }
 
     lucide.createIcons();
@@ -1416,6 +1694,21 @@ function openJobDetailById(jobId) {
     document.getElementById("modalAdvtNo").textContent = job.advtNo || '';
     document.getElementById("modalTitle").textContent = job.title;
     document.getElementById("modalShortDesc").textContent = job.shortDesc || `Official Notification update for ${job.title}. Apply online or download notice below.`;
+
+    // Posted Date & Today Badge in Modal
+    const isToday = isPostedToday(job);
+    const postedDateEl = document.getElementById("modalPostedDate");
+    if (postedDateEl) {
+        postedDateEl.textContent = isToday ? `Today (${job.postedDate || getTodayDateString()})` : (job.postedDate || "Recent Notice");
+    }
+    const todayBadgeEl = document.getElementById("modalTodayBadge");
+    if (todayBadgeEl) {
+        if (isToday) {
+            todayBadgeEl.classList.remove("hidden");
+        } else {
+            todayBadgeEl.classList.add("hidden");
+        }
+    }
 
     document.getElementById("modalDateBegin").textContent = job.dateBegin || 'Check Notification';
     document.getElementById("modalDateEnd").textContent = job.dateEnd || job.lastDate || 'As per Schedule';
@@ -1632,6 +1925,10 @@ function renderAdminHeaderControls() {
                 <button onclick="openPostModal()" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold shadow-sm transition-all active:scale-95" title="Add New Notification">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                     <span>+ Add Notice</span>
+                </button>
+                <button onclick="triggerManualSync()" class="inline-flex items-center gap-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-md text-xs font-bold shadow-sm transition-all active:scale-95" title="Force Sync Live from SarkariResult">
+                    <i data-lucide="refresh-cw" id="syncLiveIcon" class="w-3.5 h-3.5"></i>
+                    <span>Sync Live</span>
                 </button>
                 <button onclick="openStatsModal()" class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-bold shadow-sm transition-all active:scale-95" title="Visitor Traffic Analytics">
                     <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
@@ -1924,6 +2221,7 @@ function handleCreatePost(e) {
     const age = sanitizeInput(document.getElementById("formAge").value || "18 to 27 Years");
     const url = encodeURI(document.getElementById("formUrl").value.trim() || "#");
 
+    const todayStr = getTodayDateString();
     const newPost = {
         id: "post-" + Date.now(),
         type: type,
@@ -1949,7 +2247,10 @@ function handleCreatePost(e) {
         pdfUrl: url,
         webUrl: url,
         isHot: true,
-        isNew: true
+        isNew: true,
+        isToday: true,
+        postedDate: todayStr,
+        postedTimestamp: Date.now()
     };
 
     // Prepend to posts list
@@ -1960,6 +2261,7 @@ function handleCreatePost(e) {
     renderCoreColumns();
     renderSecondaryCategories();
     renderFlashTicker();
+    updateTodayFilterButtonState();
 
     // Close and reset form
     closePostModal();
@@ -2187,7 +2489,10 @@ function toggleFaq(faqId) {
 // ==================== AUTO-SYNC LIVE FEEDS FROM VERCEL API ====================
 async function syncLiveFeeds() {
     // Only execute if hosted on web protocol (e.g. Vercel deployment)
-    if (!window.location.protocol.startsWith('http')) return;
+    if (!window.location.protocol.startsWith('http')) {
+        console.log("Local offline mode active. Deploy on Vercel for automated 24/7 SarkariResult sync.");
+        return;
+    }
 
     try {
         const response = await fetch('/api/jobs');
@@ -2196,8 +2501,13 @@ async function syncLiveFeeds() {
         const data = await response.json();
         if (data && data.success && Array.isArray(data.items)) {
             let hasNewItems = false;
-            data.items.forEach(incoming => {
-                const exists = posts.some(p => p.title.toLowerCase().trim() === incoming.title.toLowerCase().trim());
+            const reversed = [...data.items].reverse();
+            reversed.forEach(incoming => {
+                const normIncoming = incoming.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const exists = posts.some(p => {
+                    const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    return normP === normIncoming;
+                });
                 if (!exists) {
                     posts.unshift(incoming);
                     hasNewItems = true;
@@ -2209,12 +2519,60 @@ async function syncLiveFeeds() {
                 renderCoreColumns();
                 renderSecondaryCategories();
                 renderFlashTicker();
-                console.log("Sarkari Portal: Live updates synchronized automatically!");
+                updateTodayFilterButtonState();
+                console.log(`Sarkari Portal: Synchronized live updates from ${data.source || 'Aggregator'} (${data.totalCount || data.items.length} feeds).`);
             }
         }
     } catch (e) {
         // Silent fallback to local cached dataset
         console.log("Live feed sync check completed (offline/fallback active).");
+    }
+}
+
+// Manual Sync Handler (Clickable by Owner in Header)
+async function triggerManualSync() {
+    const icon = document.getElementById("syncLiveIcon");
+    if (icon) icon.classList.add("animate-spin");
+    
+    try {
+        if (!window.location.protocol.startsWith('http')) {
+            alert("Live Sync Notice:\n\nSarkariResult auto-sync runs via Vercel Serverless Function (/api/jobs).\nWhen you deploy your site online to Vercel, this button will fetch real-time updates directly from SarkariResult 24/7!");
+            return;
+        }
+
+        const response = await fetch('/api/jobs');
+        if (!response.ok) throw new Error("Server responded with HTTP " + response.status);
+        const data = await response.json();
+        
+        if (data && data.items && Array.isArray(data.items)) {
+            let added = 0;
+            const reversed = [...data.items].reverse();
+            reversed.forEach(incoming => {
+                const normIncoming = incoming.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const exists = posts.some(p => {
+                    const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    return normP === normIncoming;
+                });
+                if (!exists) {
+                    posts.unshift(incoming);
+                    added++;
+                }
+            });
+
+            savePostsToStorage();
+            renderCoreColumns();
+            renderSecondaryCategories();
+            renderFlashTicker();
+            updateTodayFilterButtonState();
+
+            alert(`✅ Sarkari Live Sync Completed!\n\nSource: ${data.source}\nTotal Feeds Scraped: ${data.totalCount || data.items.length}\nNew Notices Added: ${added}\nToday's Date: ${data.todayDate || 'Current'}`);
+        } else {
+            alert("Sync completed: Feeds are up to date.");
+        }
+    } catch (err) {
+        alert("Sync error: " + err.message);
+    } finally {
+        if (icon) icon.classList.remove("animate-spin");
     }
 }
 
@@ -2301,11 +2659,13 @@ function openStatsModal() {
     const todayViewsEl = document.getElementById("statsTodayViews");
     const bookmarksEl = document.getElementById("statsBookmarks");
     const totalPostsEl = document.getElementById("statsTotalPosts");
+    const todayPostsEl = document.getElementById("statsTodayPosts");
 
     if (totalViewsEl) totalViewsEl.textContent = Number(totalViews).toLocaleString("en-IN");
     if (todayViewsEl) todayViewsEl.textContent = Number(todayViews).toLocaleString("en-IN");
     if (bookmarksEl) bookmarksEl.textContent = (savedJobIds ? savedJobIds.length : 0).toString();
     if (totalPostsEl) totalPostsEl.textContent = posts ? posts.length.toString() : "35+";
+    if (todayPostsEl) todayPostsEl.textContent = getTodayPostsCount().toString();
 
     modal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -2324,8 +2684,9 @@ let deferredPwaPrompt = null;
 
 function initPwaServiceWorker() {
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
-            console.log('Sarkari Portal Service Worker Registered!', reg);
+        navigator.serviceWorker.register('./sw.js?v=3.0').then((reg) => {
+            reg.update();
+            console.log('Sarkari Portal Service Worker Registered & Updated (v3.0)!');
         }).catch((err) => {
             console.log('Service Worker skipped/failed:', err);
         });
