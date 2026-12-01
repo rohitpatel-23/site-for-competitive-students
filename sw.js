@@ -1,9 +1,9 @@
-// Service Worker for Sarkari Job Portal PWA (v5.0 - Clean Network First)
-const CACHE_NAME = "sarkari-portal-v5";
+// Service Worker for Sarkari Job Portal PWA (v6.0 - Clean Network First)
+const CACHE_NAME = "sarkari-portal-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./app.js?v=5.0",
+  "./app.js?v=6.0",
   "./manifest.json"
 ];
 

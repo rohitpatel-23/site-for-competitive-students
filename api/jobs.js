@@ -216,6 +216,11 @@ function parseSarkariHtml(html) {
                 itemFeeFemale = "N/A";
             }
 
+            const rawHref = (liMatch[1] || "").trim();
+            const detailRef = /^https?:\/\/(?:www\.)?sarkariresult\.com\//i.test(rawHref)
+                ? rawHref.replace(/^http:/i, 'https:')
+                : null;
+
             allItems.push({
                 id: `sr-${type}-${Date.now().toString().slice(-6)}-${allItems.length + 1}`,
                 type: type,
@@ -223,8 +228,8 @@ function parseSarkariHtml(html) {
                 dept: official.dept,
                 advtNo: `Notice: 2026/${Math.floor(100 + Math.random() * 900)}`,
                 tag: official.tag,
-                posts: "Refer to Official Notification",
-                lastDate: type === "result" ? "Declared" : (type === "admit_card" ? "Exam Soon" : "Check Notice"),
+                posts: "",
+                lastDate: type === "result" ? "Declared" : (type === "admit_card" ? "Available" : "Check Notice"),
                 status: itemStatus,
                 feeGen: itemFeeGen,
                 feeSC: itemFeeSC,
@@ -240,6 +245,7 @@ function parseSarkariHtml(html) {
                 applyUrl: official.applyUrl,
                 pdfUrl: official.pdfUrl,
                 webUrl: official.webUrl,
+                detailRef: detailRef,
                 isHot: sectionCount < 2,
                 isNew: true,
                 isToday: isToday,
@@ -428,8 +434,8 @@ function resolveOfficialGovtDetails(title, type) {
         pdfUrl = applyUrl;
         tag = "Defence/Police";
     }
-    // 18. Banking (IBPS, SBI, RBI, NABARD, Bank, Exim)
-    else if (/\b(?:ibps|sbi|rbi|nabard|bank|po\b|clerk|specialist officer|probationary|cooperative bank|exim bank)\b/i.test(t)) {
+    // 18. Banking & Insurance (IBPS, SBI, RBI, Exim Bank, LIC, NIACL)
+    else if (/\b(?:ibps|sbi|rbi|nabard|bank|po\b|clerk|specialist officer|probationary|cooperative bank|exim bank|lic|niacl)\b/i.test(t)) {
         if (/sbi/i.test(t)) {
             dept = "State Bank of India (SBI)";
             applyUrl = "https://sbi.co.in/web/careers";
@@ -438,6 +444,14 @@ function resolveOfficialGovtDetails(title, type) {
             dept = "Reserve Bank of India (RBI)";
             applyUrl = "https://opportunities.rbi.org.in";
             webUrl = "https://rbi.org.in";
+        } else if (/exim/i.test(t)) {
+            dept = "Export-Import Bank of India (Exim Bank)";
+            applyUrl = "https://www.eximbankindia.in/careers";
+            webUrl = "https://www.eximbankindia.in";
+        } else if (/lic/i.test(t)) {
+            dept = "Life Insurance Corporation (LIC)";
+            applyUrl = "https://licindia.in/careers";
+            webUrl = "https://licindia.in";
         } else {
             dept = "Institute of Banking Personnel Selection (IBPS)";
             applyUrl = "https://ibps.in";
@@ -446,12 +460,114 @@ function resolveOfficialGovtDetails(title, type) {
         pdfUrl = applyUrl;
         tag = "Graduate";
     }
-    // 19. Academic & General Institutions (Universities, NIELIT)
-    else if (/\b(?:university|prsu|vbspu|csjmu|nielit|ccc|clat)\b/i.test(t)) {
-        dept = "Central/State Academic Board";
-        applyUrl = "https://www.india.gov.in";
-        webUrl = "https://www.india.gov.in";
-        pdfUrl = "https://www.india.gov.in";
+    // 19. PSUs & Central Corporations (IFFCO, CONCOR, IOCL, ONGC, BHEL, Coal India, AEES)
+    else if (/\b(?:iffco|concor|iocl|ongc|bhel|gail|sail|coal india|aees|ntpc power)\b/i.test(t)) {
+        if (/iffco/i.test(t)) {
+            dept = "Indian Farmers Fertiliser Cooperative (IFFCO)";
+            applyUrl = "https://www.iffco.in";
+            webUrl = "https://www.iffco.in";
+        } else if (/concor/i.test(t)) {
+            dept = "Container Corporation of India (CONCOR)";
+            applyUrl = "https://concorindia.co.in";
+            webUrl = "https://concorindia.co.in";
+        } else if (/iocl/i.test(t)) {
+            dept = "Indian Oil Corporation (IOCL)";
+            applyUrl = "https://iocl.com/latest-job-opening";
+            webUrl = "https://iocl.com";
+        } else if (/ongc/i.test(t)) {
+            dept = "Oil and Natural Gas Corporation (ONGC)";
+            applyUrl = "https://ongcindia.com";
+            webUrl = "https://ongcindia.com";
+        } else if (/bhel/i.test(t)) {
+            dept = "Bharat Heavy Electricals Limited (BHEL)";
+            applyUrl = "https://careers.bhel.in";
+            webUrl = "https://www.bhel.com";
+        } else if (/aees/i.test(t)) {
+            dept = "Atomic Energy Education Society (AEES)";
+            applyUrl = "https://www.aees.gov.in";
+            webUrl = "https://www.aees.gov.in";
+        } else {
+            dept = "Central Public Sector Undertaking (PSU)";
+            applyUrl = "https://www.india.gov.in";
+            webUrl = "https://www.india.gov.in";
+        }
+        pdfUrl = webUrl;
+        tag = "Engineering/Diploma";
+    }
+    // 20. Medical, Schools & Social Security (AIIMS, ESIC, EPFO, KVS, NVS, CBSE)
+    else if (/\b(?:aiims|esic|epfo|kvs|kendriya vidyalaya|nvs|navodaya|cbse)\b/i.test(t)) {
+        if (/aiims/i.test(t)) {
+            dept = "All India Institute of Medical Sciences (AIIMS)";
+            applyUrl = "https://www.aiimsexams.ac.in";
+            webUrl = "https://www.aiimsexams.ac.in";
+        } else if (/esic/i.test(t)) {
+            dept = "Employees' State Insurance Corporation (ESIC)";
+            applyUrl = "https://www.esic.gov.in/recruitments";
+            webUrl = "https://www.esic.gov.in";
+        } else if (/epfo/i.test(t)) {
+            dept = "Employees' Provident Fund Organisation (EPFO)";
+            applyUrl = "https://www.epfindia.gov.in";
+            webUrl = "https://www.epfindia.gov.in";
+        } else if (/kvs|kendriya vidyalaya/i.test(t)) {
+            dept = "Kendriya Vidyalaya Sangathan (KVS)";
+            applyUrl = "https://kvsangathan.nic.in";
+            webUrl = "https://kvsangathan.nic.in";
+        } else if (/nvs|navodaya/i.test(t)) {
+            dept = "Navodaya Vidyalaya Samiti (NVS)";
+            applyUrl = "https://navodaya.gov.in";
+            webUrl = "https://navodaya.gov.in";
+        } else {
+            dept = "Central Board of Secondary Education (CBSE)";
+            applyUrl = "https://www.cbse.gov.in";
+            webUrl = "https://www.cbse.gov.in";
+        }
+        pdfUrl = webUrl;
+        tag = "All India";
+    }
+    // 21. Citizen Services, Scholarships & Universities (Voter ID, UP Scholarship, NIELIT, IGNOU, PRSU, VBSPU, CSJMU, CLAT)
+    else if (/\b(?:voter|epic|scholarship|nielit|ccc|ignou|prsu|vbspu|csjmu|clat|nursing council|university)\b/i.test(t)) {
+        if (/voter|epic/i.test(t)) {
+            dept = "Election Commission of India (ECI)";
+            applyUrl = "https://voters.eci.gov.in";
+            webUrl = "https://eci.gov.in";
+        } else if (/scholarship/i.test(t)) {
+            dept = "Social Welfare Department (Scholarship Portal)";
+            applyUrl = "https://scholarship.up.gov.in";
+            webUrl = "https://scholarship.up.gov.in";
+        } else if (/nielit|ccc/i.test(t)) {
+            dept = "NIELIT (Ministry of Electronics & IT)";
+            applyUrl = "https://student.nielit.gov.in";
+            webUrl = "https://nielit.gov.in";
+        } else if (/ignou/i.test(t)) {
+            dept = "Indira Gandhi National Open University (IGNOU)";
+            applyUrl = "https://www.ignou.ac.in";
+            webUrl = "https://www.ignou.ac.in";
+        } else if (/prsu|prayagraj/i.test(t)) {
+            dept = "Prof. Rajendra Singh University (PRSU)";
+            applyUrl = "https://prsuprayagraj.ac.in";
+            webUrl = "https://prsuprayagraj.ac.in";
+        } else if (/vbspu/i.test(t)) {
+            dept = "Veer Bahadur Singh Purvanchal University";
+            applyUrl = "https://vbspu.ac.in";
+            webUrl = "https://vbspu.ac.in";
+        } else if (/csjmu/i.test(t)) {
+            dept = "Chhatrapati Shahu Ji Maharaj University";
+            applyUrl = "https://csjmu.ac.in";
+            webUrl = "https://csjmu.ac.in";
+        } else if (/clat/i.test(t)) {
+            dept = "Consortium of National Law Universities";
+            applyUrl = "https://consortiumofnlus.ac.in";
+            webUrl = "https://consortiumofnlus.ac.in";
+        } else if (/nursing/i.test(t)) {
+            dept = "State Medical & Nursing Faculty";
+            applyUrl = "https://upsmf.org";
+            webUrl = "https://upsmf.org";
+        } else {
+            dept = "Central/State Academic Board";
+            applyUrl = "https://www.ugc.gov.in";
+            webUrl = "https://www.ugc.gov.in";
+        }
+        pdfUrl = webUrl;
         tag = "Graduate";
     }
 

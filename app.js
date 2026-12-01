@@ -1212,14 +1212,14 @@ function getTodayDateString(offsetDays = 0) {
     return `${day}/${month}/${year}`;
 }
 
-// Function to check if a post was published today
+// Function to check if a post was published today (strict date/24h check so old posts don't stay stuck as TODAY)
 function isPostedToday(post) {
     if (!post) return false;
     const todayStr = getTodayDateString();
-    if (post.postedDate === todayStr || post.isToday === true) {
+    if (post.postedDate === todayStr) {
         return true;
     }
-    if (post.postedTimestamp && (Date.now() - post.postedTimestamp < 24 * 60 * 60 * 1000)) {
+    if (!post.postedDate && post.postedTimestamp && (Date.now() - post.postedTimestamp < 24 * 60 * 60 * 1000)) {
         return true;
     }
     return false;
@@ -1274,7 +1274,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Load Posts from LocalStorage or Defaults
-const STORAGE_KEY = "sarkari_posts_v7_clean";
+const STORAGE_KEY = "sarkari_posts_v8_clean";
 
 // Clean Validation Helper: Returns false if post contains junk, competitor names or navigational text
 function isCleanJobPost(p) {
@@ -1488,8 +1488,8 @@ function resolveOfficialGovtDetails(title, type) {
         pdfUrl = applyUrl;
         tag = "Defence/Police";
     }
-    // 18. Banking (IBPS, SBI, RBI, NABARD, Bank, Exim)
-    else if (/\b(?:ibps|sbi|rbi|nabard|bank|po\b|clerk|specialist officer|probationary|cooperative bank|exim bank)\b/i.test(t)) {
+    // 18. Banking & Insurance (IBPS, SBI, RBI, Exim Bank, LIC, NIACL)
+    else if (/\b(?:ibps|sbi|rbi|nabard|bank|po\b|clerk|specialist officer|probationary|cooperative bank|exim bank|lic|niacl)\b/i.test(t)) {
         if (/sbi/i.test(t)) {
             dept = "State Bank of India (SBI)";
             applyUrl = "https://sbi.co.in/web/careers";
@@ -1498,6 +1498,14 @@ function resolveOfficialGovtDetails(title, type) {
             dept = "Reserve Bank of India (RBI)";
             applyUrl = "https://opportunities.rbi.org.in";
             webUrl = "https://rbi.org.in";
+        } else if (/exim/i.test(t)) {
+            dept = "Export-Import Bank of India (Exim Bank)";
+            applyUrl = "https://www.eximbankindia.in/careers";
+            webUrl = "https://www.eximbankindia.in";
+        } else if (/lic/i.test(t)) {
+            dept = "Life Insurance Corporation (LIC)";
+            applyUrl = "https://licindia.in/careers";
+            webUrl = "https://licindia.in";
         } else {
             dept = "Institute of Banking Personnel Selection (IBPS)";
             applyUrl = "https://ibps.in";
@@ -1506,12 +1514,114 @@ function resolveOfficialGovtDetails(title, type) {
         pdfUrl = applyUrl;
         tag = "Graduate";
     }
-    // 19. Academic & General Institutions (Universities, NIELIT)
-    else if (/\b(?:university|prsu|vbspu|csjmu|nielit|ccc|clat)\b/i.test(t)) {
-        dept = "Central/State Academic Board";
-        applyUrl = "https://www.india.gov.in";
-        webUrl = "https://www.india.gov.in";
-        pdfUrl = "https://www.india.gov.in";
+    // 19. PSUs & Central Corporations (IFFCO, CONCOR, IOCL, ONGC, BHEL, Coal India, AEES)
+    else if (/\b(?:iffco|concor|iocl|ongc|bhel|gail|sail|coal india|aees|ntpc power)\b/i.test(t)) {
+        if (/iffco/i.test(t)) {
+            dept = "Indian Farmers Fertiliser Cooperative (IFFCO)";
+            applyUrl = "https://www.iffco.in";
+            webUrl = "https://www.iffco.in";
+        } else if (/concor/i.test(t)) {
+            dept = "Container Corporation of India (CONCOR)";
+            applyUrl = "https://concorindia.co.in";
+            webUrl = "https://concorindia.co.in";
+        } else if (/iocl/i.test(t)) {
+            dept = "Indian Oil Corporation (IOCL)";
+            applyUrl = "https://iocl.com/latest-job-opening";
+            webUrl = "https://iocl.com";
+        } else if (/ongc/i.test(t)) {
+            dept = "Oil and Natural Gas Corporation (ONGC)";
+            applyUrl = "https://ongcindia.com";
+            webUrl = "https://ongcindia.com";
+        } else if (/bhel/i.test(t)) {
+            dept = "Bharat Heavy Electricals Limited (BHEL)";
+            applyUrl = "https://careers.bhel.in";
+            webUrl = "https://www.bhel.com";
+        } else if (/aees/i.test(t)) {
+            dept = "Atomic Energy Education Society (AEES)";
+            applyUrl = "https://www.aees.gov.in";
+            webUrl = "https://www.aees.gov.in";
+        } else {
+            dept = "Central Public Sector Undertaking (PSU)";
+            applyUrl = "https://www.india.gov.in";
+            webUrl = "https://www.india.gov.in";
+        }
+        pdfUrl = webUrl;
+        tag = "Engineering/Diploma";
+    }
+    // 20. Medical, Schools & Social Security (AIIMS, ESIC, EPFO, KVS, NVS, CBSE)
+    else if (/\b(?:aiims|esic|epfo|kvs|kendriya vidyalaya|nvs|navodaya|cbse)\b/i.test(t)) {
+        if (/aiims/i.test(t)) {
+            dept = "All India Institute of Medical Sciences (AIIMS)";
+            applyUrl = "https://www.aiimsexams.ac.in";
+            webUrl = "https://www.aiimsexams.ac.in";
+        } else if (/esic/i.test(t)) {
+            dept = "Employees' State Insurance Corporation (ESIC)";
+            applyUrl = "https://www.esic.gov.in/recruitments";
+            webUrl = "https://www.esic.gov.in";
+        } else if (/epfo/i.test(t)) {
+            dept = "Employees' Provident Fund Organisation (EPFO)";
+            applyUrl = "https://www.epfindia.gov.in";
+            webUrl = "https://www.epfindia.gov.in";
+        } else if (/kvs|kendriya vidyalaya/i.test(t)) {
+            dept = "Kendriya Vidyalaya Sangathan (KVS)";
+            applyUrl = "https://kvsangathan.nic.in";
+            webUrl = "https://kvsangathan.nic.in";
+        } else if (/nvs|navodaya/i.test(t)) {
+            dept = "Navodaya Vidyalaya Samiti (NVS)";
+            applyUrl = "https://navodaya.gov.in";
+            webUrl = "https://navodaya.gov.in";
+        } else {
+            dept = "Central Board of Secondary Education (CBSE)";
+            applyUrl = "https://www.cbse.gov.in";
+            webUrl = "https://www.cbse.gov.in";
+        }
+        pdfUrl = webUrl;
+        tag = "All India";
+    }
+    // 21. Citizen Services, Scholarships & Universities (Voter ID, UP Scholarship, NIELIT, IGNOU, PRSU, VBSPU, CSJMU, CLAT)
+    else if (/\b(?:voter|epic|scholarship|nielit|ccc|ignou|prsu|vbspu|csjmu|clat|nursing council|university)\b/i.test(t)) {
+        if (/voter|epic/i.test(t)) {
+            dept = "Election Commission of India (ECI)";
+            applyUrl = "https://voters.eci.gov.in";
+            webUrl = "https://eci.gov.in";
+        } else if (/scholarship/i.test(t)) {
+            dept = "Social Welfare Department (Scholarship Portal)";
+            applyUrl = "https://scholarship.up.gov.in";
+            webUrl = "https://scholarship.up.gov.in";
+        } else if (/nielit|ccc/i.test(t)) {
+            dept = "NIELIT (Ministry of Electronics & IT)";
+            applyUrl = "https://student.nielit.gov.in";
+            webUrl = "https://nielit.gov.in";
+        } else if (/ignou/i.test(t)) {
+            dept = "Indira Gandhi National Open University (IGNOU)";
+            applyUrl = "https://www.ignou.ac.in";
+            webUrl = "https://www.ignou.ac.in";
+        } else if (/prsu|prayagraj/i.test(t)) {
+            dept = "Prof. Rajendra Singh University (PRSU)";
+            applyUrl = "https://prsuprayagraj.ac.in";
+            webUrl = "https://prsuprayagraj.ac.in";
+        } else if (/vbspu/i.test(t)) {
+            dept = "Veer Bahadur Singh Purvanchal University";
+            applyUrl = "https://vbspu.ac.in";
+            webUrl = "https://vbspu.ac.in";
+        } else if (/csjmu/i.test(t)) {
+            dept = "Chhatrapati Shahu Ji Maharaj University";
+            applyUrl = "https://csjmu.ac.in";
+            webUrl = "https://csjmu.ac.in";
+        } else if (/clat/i.test(t)) {
+            dept = "Consortium of National Law Universities";
+            applyUrl = "https://consortiumofnlus.ac.in";
+            webUrl = "https://consortiumofnlus.ac.in";
+        } else if (/nursing/i.test(t)) {
+            dept = "State Medical & Nursing Faculty";
+            applyUrl = "https://upsmf.org";
+            webUrl = "https://upsmf.org";
+        } else {
+            dept = "Central/State Academic Board";
+            applyUrl = "https://www.ugc.gov.in";
+            webUrl = "https://www.ugc.gov.in";
+        }
+        pdfUrl = webUrl;
         tag = "Graduate";
     }
 
@@ -1568,6 +1678,7 @@ function loadPostsFromStorage() {
         localStorage.removeItem("sarkari_posts_v4_live");
         localStorage.removeItem("sarkari_posts_v5");
         localStorage.removeItem("sarkari_posts_v6_clean");
+        localStorage.removeItem("sarkari_posts_v7_clean");
     } catch(e) {}
 
     const todayStr = getTodayDateString();
@@ -1721,7 +1832,7 @@ function createRowItemHtml(item, accentColorClass) {
                     </h3>
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
                         <span>${item.dept || 'Govt Board'}</span>
-                        ${item.posts ? `<span>• ${item.posts}</span>` : ''}
+                        ${item.posts && item.posts !== 'Refer to Official Notification' ? `<span>• ${item.posts}</span>` : ''}
                         <span>• ${postedInfo}</span>
                     </div>
                 </div>
@@ -1931,6 +2042,9 @@ function applyFilters() {
         resultsList.innerHTML = filtered.map(item => {
             const isToday = isPostedToday(item);
             const todayBadge = isToday ? `<span class="bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded ml-1 uppercase inline-flex items-center gap-0.5 shadow-xs"><span class="w-1.5 h-1.5 bg-white rounded-full animate-ping"></span>TODAY</span>` : '';
+            const statusText = item.type === 'result' ? `Status: ${item.lastDate || 'Declared'}` : (item.type === 'admit_card' ? `Exam: ${item.lastDate || 'Available'}` : `End: ${item.lastDate || 'Active'}`);
+            const ctaText = item.type === 'result' ? 'View Result' : (item.type === 'admit_card' ? 'Admit Card' : 'Apply / View');
+            const cleanPostsLabel = (item.posts && item.posts !== 'Refer to Official Notification') ? item.posts : (item.tag || 'Official Notice');
             return `
             <div onclick="openJobDetailById('${item.id}')" class="p-3.5 rounded-xl border ${isToday ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'} hover:border-red-400 dark:hover:border-red-500 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between group">
                 <div>
@@ -1938,18 +2052,18 @@ function applyFilters() {
                         <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${getTypeColorBadge(item.type)}">${item.type.replace('_', ' ')}</span>
                         <div class="flex items-center gap-1.5 text-right">
                             ${isToday ? `<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">📅 Today</span>` : `<span class="text-[10px] text-slate-400">${item.postedDate || ''}</span>`}
-                            <span class="text-[11px] font-semibold text-slate-500">• End: ${item.lastDate}</span>
+                            <span class="text-[11px] font-semibold text-slate-500">• ${statusText}</span>
                         </div>
                     </div>
                     <h4 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors leading-snug">
                         ${item.title}
                         ${todayBadge}
                     </h4>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${item.dept || ''} ${item.posts ? '• ' + item.posts : ''}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${item.dept || ''} ${item.posts && item.posts !== 'Refer to Official Notification' ? '• ' + item.posts : ''}</p>
                 </div>
                 <div class="mt-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
-                    <span class="font-medium text-slate-500">${item.posts || 'Govt Vacancy'}</span>
-                    <span class="font-semibold text-red-600 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5">Details &rarr;</span>
+                    <span class="font-medium text-slate-500">${cleanPostsLabel}</span>
+                    <span class="font-semibold text-red-600 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5">${ctaText} &rarr;</span>
                 </div>
             </div>
             `;
@@ -2056,6 +2170,52 @@ function openJobDetailById(jobId) {
         history.replaceState(null, '', `#job-${job.id}`);
     } catch(e) {}
     lucide.createIcons();
+
+    // Non-blocking on-demand deep-link resolution to exact official PDF/Apply portal (only if hosted via HTTP)
+    if (job.detailRef && !job._deepResolved && window.location.protocol.startsWith('http')) {
+        resolveDeepOfficialLinksForJob(job);
+    }
+}
+
+async function resolveDeepOfficialLinksForJob(job) {
+    try {
+        job._deepResolved = true;
+        const resp = await fetch(`/api/resolve-link?url=${encodeURIComponent(job.detailRef)}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || !data.success) return;
+
+        let changed = false;
+        const isSafeOfficial = (u) => u && typeof u === 'string' && /^https?:\/\//i.test(u) && !/sarkariresult|rojgarresult/i.test(u);
+
+        if (isSafeOfficial(data.applyUrl)) {
+            job.applyUrl = data.applyUrl;
+            changed = true;
+        }
+        if (isSafeOfficial(data.pdfUrl)) {
+            job.pdfUrl = data.pdfUrl;
+            changed = true;
+        }
+        if (isSafeOfficial(data.webUrl)) {
+            job.webUrl = data.webUrl;
+            changed = true;
+        }
+
+        if (changed) {
+            savePostsToStorage();
+            // If user still has this same job modal open, update button hrefs seamlessly
+            if (currentSelectedJob && currentSelectedJob.id === job.id) {
+                const applyBtn = document.getElementById("modalApplyBtn");
+                const pdfBtn = document.getElementById("modalPdfBtn");
+                const webBtn = document.getElementById("modalWebBtn");
+                if (applyBtn) applyBtn.href = job.applyUrl;
+                if (pdfBtn) pdfBtn.href = job.pdfUrl || job.applyUrl;
+                if (webBtn) webBtn.href = job.webUrl || job.applyUrl;
+            }
+        }
+    } catch (e) {
+        // Silent fail; board official link is already set
+    }
 }
 
 // Configure Modal Sections, Labels & Action Buttons dynamically based on Category (Jobs vs Admit Card vs Result)
@@ -2367,7 +2527,12 @@ function renderSavedList() {
     }
 
     const savedPosts = posts.filter(p => savedJobIds.includes(p.id));
-    container.innerHTML = savedPosts.map(p => `
+    container.innerHTML = savedPosts.map(p => {
+        const metaText = p.type === 'result'
+            ? `Status: ${p.lastDate || 'Declared'}`
+            : (p.type === 'admit_card' ? `Exam: ${p.lastDate || 'Available'}` : `Last Date: ${p.lastDate || 'Check Notice'}`);
+        const ctaLabel = p.type === 'result' ? 'View Result' : (p.type === 'admit_card' ? 'Admit Card' : 'Open');
+        return `
         <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-700 flex flex-col gap-1.5">
             <div class="flex items-start justify-between gap-1">
                 <h4 onclick="openJobDetailById('${p.id}'); toggleSavedDrawer();" class="font-bold text-xs hover:text-red-600 dark:hover:text-red-400 cursor-pointer">
@@ -2378,11 +2543,12 @@ function renderSavedList() {
                 </button>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                <span>Last Date: ${p.lastDate}</span>
-                <span class="text-emerald-600 font-bold cursor-pointer" onclick="openJobDetailById('${p.id}'); toggleSavedDrawer();">Open &rarr;</span>
+                <span>${metaText}</span>
+                <span class="text-emerald-600 font-bold cursor-pointer" onclick="openJobDetailById('${p.id}'); toggleSavedDrawer();">${ctaLabel} &rarr;</span>
             </div>
         </div>
-    `).join("");
+        `;
+    }).join("");
 
     lucide.createIcons();
 }
@@ -3046,6 +3212,49 @@ function toggleFaq(faqId) {
     }
 }
 
+// Quick Board Search (Footer Major Boards links)
+function quickSearchBoard(keyword) {
+    resetFiltersAndHome();
+    const input = document.getElementById("searchInput");
+    if (input) {
+        input.value = keyword;
+        handleSearch();
+    }
+    const section = document.getElementById("searchSection");
+    if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+// Shared helper to merge, clean, update, and cap synced feeds without duplicates or storage bloat
+function mergeIncomingFeeds(items) {
+    let added = 0;
+    let updated = false;
+    const reversed = [...items].reverse();
+
+    reversed.forEach(incoming => {
+        if (!isCleanJobPost(incoming)) return;
+        const cleanItem = sanitizeJobPost(incoming);
+        const normIncoming = cleanItem.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const existingIdx = posts.findIndex(p => p.title.toLowerCase().replace(/[^a-z0-9]/g, '') === normIncoming);
+
+        if (existingIdx === -1) {
+            posts.unshift(cleanItem);
+            added++;
+        } else if (cleanItem.detailRef && !posts[existingIdx].detailRef) {
+            posts[existingIdx].detailRef = cleanItem.detailRef;
+            updated = true;
+        }
+    });
+
+    // Keep storage lean: cap at 180 posts while preserving core trending defaults
+    if (posts.length > 180) {
+        posts = posts.slice(0, 180);
+    }
+
+    return { added, changed: added > 0 || updated };
+}
+
 // ==================== AUTO-SYNC LIVE FEEDS FROM VERCEL API ====================
 async function syncLiveFeeds() {
     // Only execute if hosted on web protocol (e.g. Vercel deployment)
@@ -3060,23 +3269,9 @@ async function syncLiveFeeds() {
 
         const data = await response.json();
         if (data && data.success && Array.isArray(data.items)) {
-            let hasNewItems = false;
-            const reversed = [...data.items].reverse();
-            reversed.forEach(incoming => {
-                if (!isCleanJobPost(incoming)) return;
-                const cleanItem = sanitizeJobPost(incoming);
-                const normIncoming = cleanItem.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-                const exists = posts.some(p => {
-                    const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return normP === normIncoming;
-                });
-                if (!exists) {
-                    posts.unshift(cleanItem);
-                    hasNewItems = true;
-                }
-            });
+            const { changed } = mergeIncomingFeeds(data.items);
 
-            if (hasNewItems) {
+            if (changed) {
                 savePostsToStorage();
                 renderCoreColumns();
                 renderSecondaryCategories();
@@ -3107,21 +3302,7 @@ async function triggerManualSync() {
         const data = await response.json();
         
         if (data && data.items && Array.isArray(data.items)) {
-            let added = 0;
-            const reversed = [...data.items].reverse();
-            reversed.forEach(incoming => {
-                if (!isCleanJobPost(incoming)) return;
-                const cleanItem = sanitizeJobPost(incoming);
-                const normIncoming = cleanItem.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-                const exists = posts.some(p => {
-                    const normP = p.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return normP === normIncoming;
-                });
-                if (!exists) {
-                    posts.unshift(cleanItem);
-                    added++;
-                }
-            });
+            const { added } = mergeIncomingFeeds(data.items);
 
             savePostsToStorage();
             renderCoreColumns();
