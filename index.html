@@ -1433,12 +1433,12 @@
 
             <!-- Modal Body (Detailed Sarkari Tables) -->
             <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 text-sm">
-                <!-- Two Column Details: Important Dates & Application Fee -->
+                <!-- Two Column Details: Important Dates & Application Fee / Contextual Summary -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Important Dates Table -->
                     <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                        <div class="bg-red-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-4 h-4"></i> Important Dates (महत्वपूर्ण तिथियां)
+                        <div id="modalDatesHeader" class="bg-red-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4"></i> <span id="modalDatesTitle">Important Dates (महत्वपूर्ण तिथियां)</span>
                         </div>
                         <div class="p-3 text-xs space-y-2 bg-slate-50/50 dark:bg-slate-900/30">
                             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700 bg-emerald-50/60 dark:bg-emerald-950/30 px-1 rounded">
@@ -1448,26 +1448,26 @@
                                 <span id="modalPostedDate" class="font-bold text-emerald-700 dark:text-emerald-300"></span>
                             </div>
                             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
-                                <span class="text-slate-600 dark:text-slate-400">Application Begin:</span>
+                                <span id="modalDateBeginLabel" class="text-slate-600 dark:text-slate-400">Application Begin:</span>
                                 <span id="modalDateBegin" class="font-bold text-slate-800 dark:text-slate-200"></span>
                             </div>
                             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
-                                <span class="text-slate-600 dark:text-slate-400">Last Date for Apply:</span>
+                                <span id="modalDateEndLabel" class="text-slate-600 dark:text-slate-400">Last Date for Apply:</span>
                                 <span id="modalDateEnd" class="font-bold text-red-600 dark:text-red-400"></span>
                             </div>
                             <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
-                                <span class="text-slate-600 dark:text-slate-400">Last Date Pay Exam Fee:</span>
+                                <span id="modalDateFeeLabel" class="text-slate-600 dark:text-slate-400">Last Date Pay Exam Fee:</span>
                                 <span id="modalDateFee" class="font-bold text-slate-800 dark:text-slate-200"></span>
                             </div>
                             <div class="flex justify-between py-1">
-                                <span class="text-slate-600 dark:text-slate-400">Exam Date / CBT:</span>
+                                <span id="modalDateExamLabel" class="text-slate-600 dark:text-slate-400">Exam Date / CBT:</span>
                                 <span id="modalDateExam" class="font-bold text-blue-600 dark:text-blue-400"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Application Fee Table -->
-                    <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                    <!-- Application Fee Table (Shown for Jobs & Admission) -->
+                    <div id="modalFeeCard" class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
                         <div class="bg-blue-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2">
                             <i data-lucide="indian-rupee" class="w-4 h-4"></i> Application Fee (आवेदन शुल्क)
                         </div>
@@ -1490,12 +1490,21 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Contextual Summary Card (Shown for Admit Card / Result / Answer Key / Syllabus) -->
+                    <div id="modalContextCard" class="hidden border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                        <div id="modalContextHeader" class="bg-blue-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i> <span id="modalContextTitle">Admit Card / Result Highlights</span>
+                        </div>
+                        <div id="modalContextBody" class="p-3 text-xs space-y-2 bg-slate-50/50 dark:bg-slate-900/30">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Age Limit & Total Posts -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Age Limit -->
-                    <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/30">
+                    <div id="modalAgeCard" class="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/30">
                         <h4 class="font-bold text-xs uppercase text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-2">
                             <i data-lucide="user-check" class="w-4 h-4 text-amber-500"></i> Age Limit Criteria (आयु सीमा)
                         </h4>
@@ -1507,23 +1516,23 @@
                     </div>
 
                     <!-- Total Posts & Eligibility Summary -->
-                    <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/30">
+                    <div id="modalVacancyCard" class="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/30">
                         <h4 class="font-bold text-xs uppercase text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-2">
-                            <i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i> Total Vacancy & Eligibility
+                            <i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i> <span id="modalVacancyTitle">Total Vacancy & Eligibility</span>
                         </h4>
                         <div class="text-xs space-y-1">
                             <p>• <span class="text-slate-500">Total Posts:</span> <span id="modalTotalPosts" class="font-bold text-red-600 dark:text-red-400"></span></p>
-                            <p>• <span class="text-slate-500">Required Qualification:</span> <span id="modalEligibility" class="font-bold text-slate-800 dark:text-slate-200"></span></p>
+                            <p>• <span id="modalEligibilityLabel" class="text-slate-500">Required Qualification:</span> <span id="modalEligibility" class="font-bold text-slate-800 dark:text-slate-200"></span></p>
                         </div>
                     </div>
                 </div>
 
-                <!-- How to Apply Guide -->
+                <!-- Dynamic How-To Guide -->
                 <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-900/30">
                     <h4 class="font-bold text-xs uppercase text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
-                        <i data-lucide="info" class="w-4 h-4 text-blue-500"></i> How to Fill Online Application Form
+                        <i data-lucide="info" class="w-4 h-4 text-blue-500"></i> <span id="modalGuideTitle">How to Fill Online Application Form</span>
                     </h4>
-                    <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+                    <ul id="modalGuideList" class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
                         <li>Candidate can apply online between the official application window dates given above.</li>
                         <li>Kindly check and collect all documents – Eligibility Proof, ID Proof, Address Details, Basic Details.</li>
                         <li>Kindly ready scanned documents – Photo, Sign, ID Proof, Thumb Impression, etc.</li>
@@ -1535,30 +1544,32 @@
                 <!-- Direct Links Action Table -->
                 <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-sm">
                     <div class="bg-slate-800 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2">
-                        <i data-lucide="link-2" class="w-4 h-4 text-amber-400"></i> Direct Useful Important Links
+                        <i data-lucide="link-2" class="w-4 h-4 text-amber-400"></i> <span id="modalLinksTitle">Direct Useful Important Links</span>
                     </div>
                     <div class="divide-y divide-slate-200 dark:divide-slate-700 text-xs">
                         <div class="p-3 flex items-center justify-between flex-wrap gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                             <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Apply Online / Registration
+                                <span id="modalApplyDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span id="modalApplyLabel">Apply Online / Registration</span>
                             </span>
-                            <a id="modalApplyBtn" href="#" target="_blank" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
-                                Click Here <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <a id="modalApplyBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <span id="modalApplyBtnText">Click Here</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
                         <div class="p-3 flex items-center justify-between flex-wrap gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                             <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Download Official Notification (PDF)
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span id="modalPdfLabel">Download Official Notification (PDF)</span>
                             </span>
-                            <a id="modalPdfBtn" href="#" target="_blank" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
-                                Download <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <a id="modalPdfBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <span id="modalPdfBtnText">Download</span> <i data-lucide="download" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
                         <div class="p-3 flex items-center justify-between flex-wrap gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                             <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-amber-500"></span> Official Department Website
                             </span>
-                            <a id="modalWebBtn" href="#" target="_blank" class="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
+                            <a id="modalWebBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
                                 Visit Official Site <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
@@ -2205,6 +2216,6 @@
     <script src="whatsapp-qr-data.js"></script>
     <script src="telegram-qr-data.js"></script>
     <!-- App Logic Script -->
-    <script src="app.js?v=4.0"></script>
+    <script src="app.js?v=5.0"></script>
 </body>
 </html>

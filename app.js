@@ -1274,7 +1274,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Load Posts from LocalStorage or Defaults
-const STORAGE_KEY = "sarkari_posts_v6_clean";
+const STORAGE_KEY = "sarkari_posts_v7_clean";
 
 // Clean Validation Helper: Returns false if post contains junk, competitor names or navigational text
 function isCleanJobPost(p) {
@@ -1518,7 +1518,7 @@ function resolveOfficialGovtDetails(title, type) {
     return { dept, applyUrl, webUrl, pdfUrl, tag };
 }
 
-// Sanitize post URLs: Any competitor URL (sarkariresult.com, rojgarresult.com) is rewritten to official government portals
+// Sanitize post URLs and category-specific descriptions
 function sanitizeJobPost(p) {
     if (!p) return p;
     const needsUrlFix = (
@@ -1538,6 +1538,24 @@ function sanitizeJobPost(p) {
             p.dept = official.dept;
         }
     }
+
+    // Ensure non-job items (Result, Admit Card, Answer Key, Syllabus) don't carry "apply online" wording
+    if (p.type === 'result' && (!p.shortDesc || /apply online/i.test(p.shortDesc))) {
+        p.shortDesc = `Official Result / Merit List released for ${p.title}. Check qualifying status, scorecard and cutoff directly via official portal.`;
+        if (!p.eligibility || /fulfill eligibility criteria/i.test(p.eligibility)) {
+            p.eligibility = `Appeared candidates can check Roll Number / Registration Number wise Result & Merit List.`;
+        }
+    } else if (p.type === 'admit_card' && (!p.shortDesc || /apply online/i.test(p.shortDesc))) {
+        p.shortDesc = `Official Admit Card / Exam City Intimation update for ${p.title}. Download your hall ticket directly via official portal.`;
+        if (!p.eligibility || /fulfill eligibility criteria/i.test(p.eligibility)) {
+            p.eligibility = `Registered candidates can download Admit Card using Registration No. / Roll No. & Date of Birth.`;
+        }
+    } else if (p.type === 'answer_key' && (!p.shortDesc || /apply online/i.test(p.shortDesc))) {
+        p.shortDesc = `Official Answer Key & Response Sheet released for ${p.title}. Check answers or raise objections via official portal.`;
+    } else if (p.type === 'syllabus' && (!p.shortDesc || /apply online/i.test(p.shortDesc))) {
+        p.shortDesc = `Official Exam Syllabus & Pattern for ${p.title}. Check subject-wise syllabus PDF via official portal.`;
+    }
+
     return p;
 }
 
@@ -1549,6 +1567,7 @@ function loadPostsFromStorage() {
         localStorage.removeItem("sarkari_posts_v3");
         localStorage.removeItem("sarkari_posts_v4_live");
         localStorage.removeItem("sarkari_posts_v5");
+        localStorage.removeItem("sarkari_posts_v6_clean");
     } catch(e) {}
 
     const todayStr = getTodayDateString();
@@ -1709,7 +1728,7 @@ function createRowItemHtml(item, accentColorClass) {
             </div>
             <div class="text-right shrink-0">
                 <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">${item.lastDate}</span>
-                <span class="text-[10px] font-semibold ${accentColorClass}">Check &rarr;</span>
+                <span class="text-[10px] font-semibold ${accentColorClass}">${item.type === 'result' ? 'View Result' : (item.type === 'admit_card' ? 'Admit Card' : 'Apply / View')} &rarr;</span>
             </div>
         </div>
     `;
@@ -1953,9 +1972,10 @@ function getTypeColorBadge(type) {
 
 // OPEN DETAILED JOB MODAL
 function openJobDetailById(jobId) {
-    const job = posts.find(p => p.id === jobId);
-    if (!job) return;
+    const rawJob = posts.find(p => p.id === jobId);
+    if (!rawJob) return;
 
+    const job = sanitizeJobPost(rawJob);
     currentSelectedJob = job;
 
     // Fill Modal Data
@@ -1966,7 +1986,7 @@ function openJobDetailById(jobId) {
     document.getElementById("modalDeptBadge").textContent = job.dept || 'Government Recruitment';
     document.getElementById("modalAdvtNo").textContent = job.advtNo || '';
     document.getElementById("modalTitle").textContent = job.title;
-    document.getElementById("modalShortDesc").textContent = job.shortDesc || `Official Notification update for ${job.title}. Apply online or download notice below.`;
+    document.getElementById("modalShortDesc").textContent = job.shortDesc || `Official Notification update for ${job.title}.`;
 
     // Posted Date & Today Badge in Modal
     const isToday = isPostedToday(job);
@@ -1995,22 +2015,23 @@ function openJobDetailById(jobId) {
     document.getElementById("modalMinAge").textContent = job.minAge || '18 Years';
     document.getElementById("modalMaxAge").textContent = job.maxAge || '27 - 35 Years (As per rules)';
     document.getElementById("modalTotalPosts").textContent = job.posts || 'Refer to Notification';
-    document.getElementById("modalEligibility").textContent = job.eligibility || 'Candidate must possess required educational degree/diploma from recognized board/university.';
+    document.getElementById("modalEligibility").textContent = job.eligibility || 'Candidate must fulfill required criteria as per official notification.';
 
-    const sanitizedJob = sanitizeJobPost(job);
+    // Configure modal layout, labels, guide, and direct link buttons by category type
+    configureModalForType(job);
 
     const applyBtn = document.getElementById("modalApplyBtn");
-    applyBtn.href = sanitizedJob.applyUrl || '#';
+    applyBtn.href = job.applyUrl || '#';
     applyBtn.target = "_blank";
     applyBtn.rel = "noopener noreferrer";
 
     const pdfBtn = document.getElementById("modalPdfBtn");
-    pdfBtn.href = sanitizedJob.pdfUrl || sanitizedJob.applyUrl || '#';
+    pdfBtn.href = job.pdfUrl || job.applyUrl || '#';
     pdfBtn.target = "_blank";
     pdfBtn.rel = "noopener noreferrer";
 
     const webBtn = document.getElementById("modalWebBtn");
-    webBtn.href = sanitizedJob.webUrl || sanitizedJob.applyUrl || '#';
+    webBtn.href = job.webUrl || job.applyUrl || '#';
     webBtn.target = "_blank";
     webBtn.rel = "noopener noreferrer";
 
@@ -2035,6 +2056,249 @@ function openJobDetailById(jobId) {
         history.replaceState(null, '', `#job-${job.id}`);
     } catch(e) {}
     lucide.createIcons();
+}
+
+// Configure Modal Sections, Labels & Action Buttons dynamically based on Category (Jobs vs Admit Card vs Result)
+function configureModalForType(job) {
+    const type = job.type || "jobs";
+
+    const datesTitle = document.getElementById("modalDatesTitle");
+    const dateBeginLabel = document.getElementById("modalDateBeginLabel");
+    const dateEndLabel = document.getElementById("modalDateEndLabel");
+    const dateFeeLabel = document.getElementById("modalDateFeeLabel");
+    const dateExamLabel = document.getElementById("modalDateExamLabel");
+
+    const feeCard = document.getElementById("modalFeeCard");
+    const contextCard = document.getElementById("modalContextCard");
+    const contextHeader = document.getElementById("modalContextHeader");
+    const contextTitle = document.getElementById("modalContextTitle");
+    const contextBody = document.getElementById("modalContextBody");
+
+    const ageCard = document.getElementById("modalAgeCard");
+    const vacancyCard = document.getElementById("modalVacancyCard");
+    const vacancyTitle = document.getElementById("modalVacancyTitle");
+    const eligibilityLabel = document.getElementById("modalEligibilityLabel");
+
+    const guideTitle = document.getElementById("modalGuideTitle");
+    const guideList = document.getElementById("modalGuideList");
+
+    const linksTitle = document.getElementById("modalLinksTitle");
+    const applyDot = document.getElementById("modalApplyDot");
+    const applyLabel = document.getElementById("modalApplyLabel");
+    const applyBtn = document.getElementById("modalApplyBtn");
+    const applyBtnText = document.getElementById("modalApplyBtnText");
+    const pdfLabel = document.getElementById("modalPdfLabel");
+    const pdfBtnText = document.getElementById("modalPdfBtnText");
+
+    if (type === "result") {
+        // RESULT MODAL LAYOUT
+        if (datesTitle) datesTitle.textContent = "Result & Merit List Dates (परिणाम तिथियां)";
+        if (dateBeginLabel) dateBeginLabel.textContent = "Result Status:";
+        if (dateEndLabel) dateEndLabel.textContent = "Merit List / Cutoff:";
+        if (dateFeeLabel) dateFeeLabel.textContent = "Next Stage (DV / PET):";
+        if (dateExamLabel) dateExamLabel.textContent = "Exam Held Date:";
+
+        if (feeCard) feeCard.classList.add("hidden");
+        if (contextCard) {
+            contextCard.classList.remove("hidden");
+            if (contextHeader) contextHeader.className = "bg-rose-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2";
+            if (contextTitle) contextTitle.textContent = "Result & Scorecard Details (परिणाम विवरण)";
+            if (contextBody) {
+                contextBody.innerHTML = `
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Result Declaration:</span>
+                        <span class="font-bold text-rose-600 dark:text-rose-400">${job.status || 'Declared'}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Check Mode:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200">Roll No. / Reg No. / Merit PDF</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Recruiting Board:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200 text-right">${job.dept || 'Official Board'}</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-slate-600 dark:text-slate-400">Documents for Next Round:</span>
+                        <span class="font-medium text-emerald-600 dark:text-emerald-400">Scorecard, Admit Card, ID</span>
+                    </div>
+                `;
+            }
+        }
+
+        if (ageCard) ageCard.classList.add("hidden");
+        if (vacancyCard) vacancyCard.classList.add("md:col-span-2");
+        if (vacancyTitle) vacancyTitle.textContent = "Result Summary & Selection Details";
+        if (eligibilityLabel) eligibilityLabel.textContent = "Result / Qualification Note:";
+
+        if (guideTitle) guideTitle.textContent = "How to Check & Download Result (परिणाम कैसे देखें)";
+        if (guideList) {
+            guideList.innerHTML = `
+                <li>Click on the <strong>Check Result / Merit List</strong> link given below to open the official result portal.</li>
+                <li>Enter your <strong>Roll Number / Registration Number</strong> and <strong>Date of Birth / Captcha</strong> (or open the Merit List PDF directly).</li>
+                <li>Check your Qualifying Status, Category-wise Cutoff Marks, and Score Card carefully.</li>
+                <li>Download and print a copy of your Result / Score Card for Document Verification (DV) & future reference.</li>
+            `;
+        }
+
+        if (linksTitle) linksTitle.textContent = "Direct Result & Merit List Links";
+        if (applyDot) applyDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        if (applyLabel) applyLabel.textContent = "Check Result / Download Merit List & Cutoff";
+        if (applyBtn) applyBtn.className = "px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1";
+        if (applyBtnText) applyBtnText.textContent = "Check Result";
+        if (pdfLabel) pdfLabel.textContent = "Download Official Result Notice / Cutoff (PDF)";
+        if (pdfBtnText) pdfBtnText.textContent = "Download Result";
+
+    } else if (type === "admit_card") {
+        // ADMIT CARD MODAL LAYOUT
+        if (datesTitle) datesTitle.textContent = "Admit Card & Exam Dates (प्रवेश पत्र तिथियां)";
+        if (dateBeginLabel) dateBeginLabel.textContent = "Admit Card Released:";
+        if (dateEndLabel) dateEndLabel.textContent = "Download Last Date:";
+        if (dateFeeLabel) dateFeeLabel.textContent = "Exam City / Status:";
+        if (dateExamLabel) dateExamLabel.textContent = "Exam Date / Shift:";
+
+        if (feeCard) feeCard.classList.add("hidden");
+        if (contextCard) {
+            contextCard.classList.remove("hidden");
+            if (contextHeader) contextHeader.className = "bg-blue-700 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2";
+            if (contextTitle) contextTitle.textContent = "Exam Day Checklist & Hall Ticket Info";
+            if (contextBody) {
+                contextBody.innerHTML = `
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Admit Card Status:</span>
+                        <span class="font-bold text-blue-600 dark:text-blue-400">${job.status || 'Available'}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Login Required:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200">Reg No. / Roll No. & DOB</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Mandatory ID Proof:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200">Aadhaar / PAN / Voter ID</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-slate-600 dark:text-slate-400">Carry to Exam Centre:</span>
+                        <span class="font-medium text-emerald-600 dark:text-emerald-400">Printed Admit Card + 2 Photos</span>
+                    </div>
+                `;
+            }
+        }
+
+        if (ageCard) ageCard.classList.add("hidden");
+        if (vacancyCard) vacancyCard.classList.add("md:col-span-2");
+        if (vacancyTitle) vacancyTitle.textContent = "Exam & Hall Ticket Instructions";
+        if (eligibilityLabel) eligibilityLabel.textContent = "Candidate Instructions:";
+
+        if (guideTitle) guideTitle.textContent = "How to Download Admit Card (प्रवेश पत्र कैसे डाउनलोड करें)";
+        if (guideList) {
+            guideList.innerHTML = `
+                <li>Click on the <strong>Download Admit Card / Exam City Slip</strong> button below to visit the official board website.</li>
+                <li>Enter your <strong>Registration Number / Roll Number</strong> and <strong>Date of Birth / Password</strong> to log in.</li>
+                <li>Check Exam Date, Reporting Time, Shift Timing, and Exam Centre Address carefully.</li>
+                <li>Print a clear copy of the E-Admit Card and carry Original Photo ID Proof to the exam centre.</li>
+            `;
+        }
+
+        if (linksTitle) linksTitle.textContent = "Direct Admit Card & Exam City Links";
+        if (applyDot) applyDot.className = "w-2 h-2 rounded-full bg-blue-500";
+        if (applyLabel) applyLabel.textContent = "Download Admit Card / Check Exam City Slip";
+        if (applyBtn) applyBtn.className = "px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1";
+        if (applyBtnText) applyBtnText.textContent = "Download Admit Card";
+        if (pdfLabel) pdfLabel.textContent = "Download Exam Schedule / Notice (PDF)";
+        if (pdfBtnText) pdfBtnText.textContent = "Download Notice";
+
+    } else if (type === "answer_key" || type === "syllabus" || type === "important") {
+        // ANSWER KEY / SYLLABUS / IMPORTANT LAYOUT
+        const isAK = type === "answer_key";
+        const isSyl = type === "syllabus";
+
+        if (datesTitle) datesTitle.textContent = isAK ? "Answer Key Dates (उत्तर कुंजी)" : (isSyl ? "Syllabus & Exam Pattern" : "Important Notice Dates");
+        if (dateBeginLabel) dateBeginLabel.textContent = "Release Status:";
+        if (dateEndLabel) dateEndLabel.textContent = isAK ? "Objection Last Date:" : "Validity / Status:";
+        if (dateFeeLabel) dateFeeLabel.textContent = isAK ? "Objection Fee:" : "Update Type:";
+        if (dateExamLabel) dateExamLabel.textContent = "Exam / Schedule:";
+
+        if (feeCard) feeCard.classList.add("hidden");
+        if (contextCard) {
+            contextCard.classList.remove("hidden");
+            if (contextHeader) contextHeader.className = "bg-amber-600 text-white font-bold px-3.5 py-2 text-xs flex items-center gap-2";
+            if (contextTitle) contextTitle.textContent = isAK ? "Answer Key Highlights" : (isSyl ? "Syllabus & Scheme Highlights" : "Official Notice Summary");
+            if (contextBody) {
+                contextBody.innerHTML = `
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Current Status:</span>
+                        <span class="font-bold text-amber-600 dark:text-amber-400">${job.status || 'Available'}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-600 dark:text-slate-400">Department / Board:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200 text-right">${job.dept || 'Official Board'}</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-slate-600 dark:text-slate-400">Format:</span>
+                        <span class="font-medium text-emerald-600 dark:text-emerald-400">Official Board Portal / PDF</span>
+                    </div>
+                `;
+            }
+        }
+
+        if (ageCard) ageCard.classList.add("hidden");
+        if (vacancyCard) vacancyCard.classList.add("md:col-span-2");
+        if (vacancyTitle) vacancyTitle.textContent = "Details & Summary";
+        if (eligibilityLabel) eligibilityLabel.textContent = "Notice Details:";
+
+        if (guideTitle) guideTitle.textContent = isAK ? "How to Check Answer Key" : (isSyl ? "How to Download Exam Syllabus" : "Important Instructions");
+        if (guideList) {
+            guideList.innerHTML = isAK ? `
+                <li>Click on the <strong>Check Answer Key</strong> button below to open the official portal.</li>
+                <li>Log in using your Roll Number / Registration Number & Password to view Response Sheet.</li>
+                <li>Match your responses with the Provisional Answer Key and raise objections before the deadline if applicable.</li>
+            ` : `
+                <li>Click on the official link below to view or download the complete PDF notice.</li>
+                <li>Review all subject-wise topics, exam pattern, and official guidelines carefully.</li>
+            `;
+        }
+
+        if (linksTitle) linksTitle.textContent = isAK ? "Direct Answer Key Links" : (isSyl ? "Direct Syllabus & Pattern Links" : "Direct Official Portal Links");
+        if (applyDot) applyDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        if (applyLabel) applyLabel.textContent = isAK ? "Check Answer Key / Raise Objection" : (isSyl ? "Download Official Exam Syllabus" : "Open Official Portal / Service");
+        if (applyBtn) applyBtn.className = "px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1";
+        if (applyBtnText) applyBtnText.textContent = isAK ? "Check Answer Key" : (isSyl ? "Download Syllabus" : "Open Link");
+        if (pdfLabel) pdfLabel.textContent = "Download Official PDF / Notice";
+        if (pdfBtnText) pdfBtnText.textContent = "Download";
+
+    } else {
+        // LATEST JOBS & ADMISSION (Default Application Form Layout)
+        if (datesTitle) datesTitle.textContent = "Important Dates (महत्वपूर्ण तिथियां)";
+        if (dateBeginLabel) dateBeginLabel.textContent = "Application Begin:";
+        if (dateEndLabel) dateEndLabel.textContent = "Last Date for Apply:";
+        if (dateFeeLabel) dateFeeLabel.textContent = "Last Date Pay Exam Fee:";
+        if (dateExamLabel) dateExamLabel.textContent = "Exam Date / CBT:";
+
+        if (feeCard) feeCard.classList.remove("hidden");
+        if (contextCard) contextCard.classList.add("hidden");
+        if (ageCard) ageCard.classList.remove("hidden");
+        if (vacancyCard) vacancyCard.classList.remove("md:col-span-2");
+        if (vacancyTitle) vacancyTitle.textContent = "Total Vacancy & Eligibility";
+        if (eligibilityLabel) eligibilityLabel.textContent = "Required Qualification:";
+
+        if (guideTitle) guideTitle.textContent = "How to Fill Online Application Form";
+        if (guideList) {
+            guideList.innerHTML = `
+                <li>Candidate can apply online between the official application window dates given above.</li>
+                <li>Kindly check and collect all documents – Eligibility Proof, ID Proof, Address Details, Basic Details.</li>
+                <li>Kindly ready scanned documents – Photo, Sign, ID Proof, Thumb Impression, etc.</li>
+                <li>Before submitting the application form, must check the preview and all columns carefully.</li>
+                <li>Take a printout of final submitted form for future reference.</li>
+            `;
+        }
+
+        if (linksTitle) linksTitle.textContent = "Direct Useful Important Links";
+        if (applyDot) applyDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (applyLabel) applyLabel.textContent = "Apply Online / Registration";
+        if (applyBtn) applyBtn.className = "px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1";
+        if (applyBtnText) applyBtnText.textContent = "Click Here";
+        if (pdfLabel) pdfLabel.textContent = "Download Official Notification (PDF)";
+        if (pdfBtnText) pdfBtnText.textContent = "Download";
+    }
 }
 
 function closeModal() {

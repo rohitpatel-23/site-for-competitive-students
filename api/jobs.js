@@ -159,6 +159,63 @@ function parseSarkariHtml(html) {
             const official = resolveOfficialGovtDetails(title, type);
             const isToday = sectionCount < 2;
 
+            let itemShortDesc = `Fresh recruitment notice: ${title}. Verify eligibility and apply online directly via official portal.`;
+            let itemEligibility = `Candidate must fulfill eligibility criteria specified for ${title}.`;
+            let itemStatus = "Active";
+            let itemDateBegin = "Active Now";
+            let itemDateEnd = "Check Notice";
+            let itemDateFee = "Check Notice";
+            let itemDateExam = "Check Notification";
+            let itemFeeGen = "₹100/- to ₹500/-";
+            let itemFeeSC = "₹0/- to ₹250/-";
+            let itemFeeFemale = "Exempted / Check Notice";
+
+            if (type === "result") {
+                itemStatus = "Declared";
+                itemShortDesc = `Official Result / Merit List released for ${title}. Check your qualifying status, marks and cutoff directly via official portal.`;
+                itemEligibility = `Appeared candidates can check Roll Number / Registration Number wise Result & Merit List.`;
+                itemDateBegin = "Declared";
+                itemDateEnd = "Merit List Active";
+                itemDateFee = "Check DV / Next Stage";
+                itemDateExam = "Conducted";
+                itemFeeGen = "N/A";
+                itemFeeSC = "N/A";
+                itemFeeFemale = "N/A";
+            } else if (type === "admit_card") {
+                itemStatus = "Available";
+                itemShortDesc = `Official Admit Card / Exam City Intimation update for ${title}. Download your hall ticket directly via official portal.`;
+                itemEligibility = `Registered candidates can download Admit Card using Registration No. / Roll No. & Date of Birth.`;
+                itemDateBegin = "Available Now";
+                itemDateEnd = "Up to Exam Date";
+                itemDateFee = "City Slip / Hall Ticket";
+                itemDateExam = "Check Hall Ticket";
+                itemFeeGen = "N/A";
+                itemFeeSC = "N/A";
+                itemFeeFemale = "N/A";
+            } else if (type === "answer_key") {
+                itemStatus = "Released";
+                itemShortDesc = `Official Answer Key & Response Sheet released for ${title}. Match your answers or submit objections via official portal.`;
+                itemEligibility = `Appeared candidates can download Question Paper & Official Answer Key PDF.`;
+                itemDateBegin = "Released";
+                itemDateEnd = "Check Objection Last Date";
+                itemDateFee = "Per Notice";
+                itemDateExam = "Exam Held";
+                itemFeeGen = "N/A";
+                itemFeeSC = "N/A";
+                itemFeeFemale = "N/A";
+            } else if (type === "syllabus") {
+                itemStatus = "Available";
+                itemShortDesc = `Complete Official Syllabus & Exam Pattern for ${title}. Download subject-wise PDF via official portal.`;
+                itemEligibility = `Check Official Exam Scheme, Marking Pattern, and Subject-wise Syllabus.`;
+                itemDateBegin = "Active";
+                itemDateEnd = "Latest Pattern";
+                itemDateFee = "Official Scheme";
+                itemDateExam = "As per Schedule";
+                itemFeeGen = "N/A";
+                itemFeeSC = "N/A";
+                itemFeeFemale = "N/A";
+            }
+
             allItems.push({
                 id: `sr-${type}-${Date.now().toString().slice(-6)}-${allItems.length + 1}`,
                 type: type,
@@ -167,19 +224,19 @@ function parseSarkariHtml(html) {
                 advtNo: `Notice: 2026/${Math.floor(100 + Math.random() * 900)}`,
                 tag: official.tag,
                 posts: "Refer to Official Notification",
-                lastDate: "Check Notice",
-                status: type === 'result' ? 'Declared' : (type === 'admit_card' ? 'Available' : 'Active'),
-                feeGen: "₹100/- to ₹500/-",
-                feeSC: "₹0/- to ₹250/-",
-                feeFemale: "Exempted / Check Notice",
-                dateBegin: "Active Now",
-                dateEnd: "Check Notice",
-                dateFee: "Check Notice",
-                dateExam: type === 'admit_card' ? 'Check Hall Ticket' : 'Check Notification',
+                lastDate: type === "result" ? "Declared" : (type === "admit_card" ? "Exam Soon" : "Check Notice"),
+                status: itemStatus,
+                feeGen: itemFeeGen,
+                feeSC: itemFeeSC,
+                feeFemale: itemFeeFemale,
+                dateBegin: itemDateBegin,
+                dateEnd: itemDateEnd,
+                dateFee: itemDateFee,
+                dateExam: itemDateExam,
                 minAge: "18 Years",
                 maxAge: "25-35 Years",
-                eligibility: `Candidate must fulfill eligibility criteria specified for ${title}.`,
-                shortDesc: `Fresh recruitment notice: ${title}. Verify eligibility and apply online directly via official portal.`,
+                eligibility: itemEligibility,
+                shortDesc: itemShortDesc,
                 applyUrl: official.applyUrl,
                 pdfUrl: official.pdfUrl,
                 webUrl: official.webUrl,
